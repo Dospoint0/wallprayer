@@ -1,36 +1,266 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f9f5">
-<meta name="description" content="Customize and download a live prayer wallpaper with a rotating timeline, ASCII hourglass, and landscapes that follow your prayers.">
-<title>Miqat — Prayer wallpaper studio</title><link rel="icon" href="brand.svg"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="wallpaper.css"><link rel="stylesheet" href="studio.css">
-</head>
-<body>
-<header class="site-header"><div class="header-inner"><a class="brand" href="#studio" aria-label="Miqat studio"><img src="brand.svg" width="33" height="33" alt=""><span>Miqat</span></a><span class="brand-divider"></span><span class="brand-desc">Wallpaper studio</span><nav aria-label="Main"><a class="nav-studio" href="#studio"><i data-icon="studio"></i>Studio</a><button id="guide-open"><i data-icon="book"></i>Setup guide</button></nav></div></header>
-<main id="studio">
-<section class="intro"><div><h1>Prayer wallpaper<span>.</span></h1><p>A live prayer timeline and ASCII hourglass for your desktop.</p></div><button class="primary" id="download"><i data-icon="download"></i>Download wallpaper</button></section>
-<section class="wallpaper" id="preview" aria-label="Live wallpaper preview"><div class="preview-toolbar"><span class="live-label"><b></b>Live preview</span><button id="fullscreen" title="Full screen" aria-label="Full screen"><i data-icon="expand"></i></button></div></section>
-<section class="settings" id="settings" aria-labelledby="configuration"><div class="settings-heading"><h2 id="configuration">Configuration</h2><div class="actions"><button id="reset"><i data-icon="reset"></i>Reset</button><button id="export"><i data-icon="braces"></i>Export config</button></div></div>
-<div class="settings-box">
-<div class="tabs" role="tablist" aria-label="Configuration categories"><button id="tab-appearance" role="tab" aria-selected="true" aria-controls="appearance" tabindex="0"><i data-icon="palette"></i>Appearance</button><button id="tab-location" role="tab" aria-selected="false" aria-controls="location-panel" tabindex="-1"><i data-icon="pin"></i>Location &amp; time</button><button id="tab-prayers" role="tab" aria-selected="false" aria-controls="prayers" tabindex="-1"><i data-icon="clock"></i>Prayer settings</button></div>
-<div class="panel" role="tabpanel" id="appearance" aria-labelledby="tab-appearance">
-<div class="appearance-grid"><fieldset><legend>Background</legend><div class="scene-options"><label class="scene-choice"><input type="radio" name="background" value="adaptive" data-field="background"><span class="scene-thumb adaptive-thumb" aria-hidden="true"></span><span>Adaptive</span></label><label class="scene-choice"><input type="radio" name="background" value="black" data-field="background"><span class="scene-thumb black-thumb"></span><span>Solid black</span></label></div></fieldset>
-<label class="field">Wallpaper font<select data-field="font"><option value="mono">Monospace</option><option value="sans">DM Sans</option><option value="serif">Instrument Serif</option></select></label>
-<label class="field range-field"><span>Display scale <output id="scale-output">100%</output></span><input type="range" min="75" max="135" step="5" data-field="scale"></label></div>
-<fieldset class="colors"><legend>Colours</legend><div class="color-grid"><label><input type="color" data-field="textColor">Wallpaper text</label><label><input type="color" data-field="accentColor">Next prayer</label><label><input type="color" data-field="fullColor">Full hourglass</label><label><input type="color" data-field="emptyColor">Empty hourglass</label></div></fieldset>
-</div>
-<div class="panel" role="tabpanel" id="location-panel" aria-labelledby="tab-location" hidden>
-<div class="location-controls"><label class="check-label"><input type="checkbox" data-field="autoLocation">Use device location</label><span id="location-status" role="status">Use your device coordinates and time zone.</span></div>
-<div class="form-grid"><label class="field">Location name<input type="text" maxlength="60" required data-field="location"></label><label class="field">Latitude<input type="number" min="-90" max="90" step="any" required data-field="latitude"></label><label class="field">Longitude<input type="number" min="-180" max="180" step="any" required data-field="longitude"></label><label class="field">Time zone<input type="text" list="zones" autocomplete="off" required data-field="timezone"><datalist id="zones"></datalist></label><label class="field">Time format<select data-field="format"><option value="24">24-hour</option><option value="12">12-hour</option></select></label></div>
-</div>
-<div class="panel" role="tabpanel" id="prayers" aria-labelledby="tab-prayers" hidden>
-<div class="form-grid"><label class="field">Calculation method<select data-field="method"><option value="3">Muslim World League</option><option value="4">Umm al-Qura, Makkah</option><option value="2">ISNA, North America</option><option value="1">University of Islamic Sciences, Karachi</option><option value="5">Egyptian General Authority of Survey</option></select></label><label class="field">Asr convention<select data-field="school"><option value="0">Standard (Shafi‘i, Maliki, Hanbali)</option><option value="1">Hanafi</option></select></label><label class="field">Timing source<select data-field="source"><option value="aladhan">AlAdhan with offline fallback</option><option value="local">Calculate on this device</option></select></label></div>
-<div class="prayer-extras"><label class="check-label"><input type="checkbox" data-field="sunrise">Include Sunrise in the timeline</label><span id="source-status" role="status"></span></div><details><summary>Prayer time adjustments</summary><p>Add or subtract minutes for each event.</p><div class="offsets" id="offsets"></div></details></div>
-</div>
-</section>
-</main>
-<footer><span><img src="brand.svg" width="20" height="20" alt="">Miqat</span><span>Inspired by Salah Waybar</span></footer>
-<dialog id="guide"><div class="dialog-heading"><h2>Setup guide</h2><button id="guide-close" aria-label="Close setup guide"><i data-icon="close"></i></button></div><ol><li><strong>Customize your wallpaper.</strong><p>Set your location, calculation method, and appearance in the studio. The preview updates as you edit.</p></li><li><strong>Download and extract the ZIP.</strong><p>Keep the extracted files together. Open <code>index.html</code> in your browser for a full-window preview, or run <code>python3 wayland.py</code> on Hyprland or Sway. On Windows, import the ZIP into Lively Wallpaper or the HTML into Wallpaper Engine.</p></li><li><strong>Change it later.</strong><p>Edit <code>config.js</code> in a text editor and reload your wallpaper. You can also export a fresh config from this studio and replace the file.</p></li></ol><p class="guide-note">Device location needs access from your browser or wallpaper host. Saved coordinates work offline. Adaptive backgrounds use public-domain National Park Service photos from Wikimedia Commons and include an offline landscape.</p></dialog>
-<div id="toast" role="status" hidden></div>
-<script src="config.js"></script><script src="icons.js"></script><script src="vendor/praytime.js"></script><script src="timings.js"></script><script src="background.js"></script><script src="wallpaper.js"></script><script src="export.js"></script><script src="studio.js"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f9f5" />
+    <meta
+      name="description"
+      content="Customize and download a live prayer wallpaper with a rotating timeline, ASCII hourglass, and landscapes that follow your prayers."
+    />
+    <title>Miqat — Prayer wallpaper studio</title>
+    <link rel="icon" href="brand.svg" />
+    <link rel="stylesheet" href="fonts.css" />
+    <link rel="stylesheet" href="wallpaper.css" />
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#studio" aria-label="Miqat studio"
+          ><img src="brand.svg" width="33" height="33" alt="" /><span>Miqat</span></a
+        ><span class="brand-divider"></span><span class="brand-desc">Wallpaper studio</span>
+        <nav aria-label="Main">
+          <a class="nav-studio" href="#studio"><i data-icon="studio"></i>Studio</a
+          ><button id="guide-open"><i data-icon="book"></i>Setup guide</button>
+        </nav>
+      </div>
+    </header>
+    <main id="studio">
+      <section class="intro">
+        <div>
+          <h1>Prayer wallpaper<span>.</span></h1>
+          <p>A live prayer timeline and ASCII hourglass for your desktop.</p>
+        </div>
+        <button class="primary" id="download">
+          <i data-icon="download"></i>Download wallpaper
+        </button>
+      </section>
+      <section class="wallpaper" id="preview" aria-label="Live wallpaper preview">
+        <div class="preview-toolbar">
+          <span class="live-label"><b></b>Live preview</span
+          ><button id="fullscreen" title="Full screen" aria-label="Full screen">
+            <i data-icon="expand"></i>
+          </button>
+        </div>
+      </section>
+      <section class="settings" id="settings" aria-labelledby="configuration">
+        <div class="settings-heading">
+          <h2 id="configuration">Configuration</h2>
+          <div class="actions">
+            <button id="reset"><i data-icon="reset"></i>Reset</button
+            ><button id="export"><i data-icon="braces"></i>Export config</button>
+          </div>
+        </div>
+        <div class="settings-box">
+          <div class="tabs" role="tablist" aria-label="Configuration categories">
+            <button
+              id="tab-appearance"
+              role="tab"
+              aria-selected="true"
+              aria-controls="appearance"
+              tabindex="0"
+            >
+              <i data-icon="palette"></i>Appearance</button
+            ><button
+              id="tab-location"
+              role="tab"
+              aria-selected="false"
+              aria-controls="location-panel"
+              tabindex="-1"
+            >
+              <i data-icon="pin"></i>Location &amp; time</button
+            ><button
+              id="tab-prayers"
+              role="tab"
+              aria-selected="false"
+              aria-controls="prayers"
+              tabindex="-1"
+            >
+              <i data-icon="clock"></i>Prayer settings
+            </button>
+          </div>
+          <div class="panel" role="tabpanel" id="appearance" aria-labelledby="tab-appearance">
+            <div class="appearance-grid">
+              <fieldset>
+                <legend>Background</legend>
+                <div class="scene-options">
+                  <label class="scene-choice"
+                    ><input
+                      type="radio"
+                      name="background"
+                      value="adaptive"
+                      data-field="background"
+                    /><span class="scene-thumb adaptive-thumb" aria-hidden="true"></span
+                    ><span>Adaptive</span></label
+                  ><label class="scene-choice"
+                    ><input
+                      type="radio"
+                      name="background"
+                      value="black"
+                      data-field="background"
+                    /><span class="scene-thumb black-thumb"></span><span>Solid black</span></label
+                  >
+                </div>
+              </fieldset>
+              <label class="field"
+                >Wallpaper font<select data-field="font">
+                  <option value="mono">Monospace</option>
+                  <option value="sans">DM Sans</option>
+                  <option value="serif">Instrument Serif</option>
+                </select></label
+              >
+              <label class="field range-field"
+                ><span>Display scale <output id="scale-output">100%</output></span
+                ><input type="range" min="75" max="135" step="5" data-field="scale"
+              /></label>
+            </div>
+            <fieldset class="colors">
+              <legend>Colours</legend>
+              <div class="color-grid">
+                <label><input type="color" data-field="textColor" />Wallpaper text</label
+                ><label><input type="color" data-field="accentColor" />Next prayer</label
+                ><label><input type="color" data-field="fullColor" />Full hourglass</label
+                ><label><input type="color" data-field="emptyColor" />Empty hourglass</label>
+              </div>
+            </fieldset>
+          </div>
+          <div
+            class="panel"
+            role="tabpanel"
+            id="location-panel"
+            aria-labelledby="tab-location"
+            hidden
+          >
+            <div class="location-controls">
+              <label class="check-label"
+                ><input type="checkbox" data-field="autoLocation" />Use device location</label
+              ><span id="location-status" role="status"
+                >Use your device coordinates and time zone.</span
+              >
+            </div>
+            <div class="form-grid">
+              <label class="field"
+                >Location name<input
+                  type="text"
+                  maxlength="60"
+                  required
+                  data-field="location" /></label
+              ><label class="field"
+                >Latitude<input
+                  type="number"
+                  min="-90"
+                  max="90"
+                  step="any"
+                  required
+                  data-field="latitude" /></label
+              ><label class="field"
+                >Longitude<input
+                  type="number"
+                  min="-180"
+                  max="180"
+                  step="any"
+                  required
+                  data-field="longitude" /></label
+              ><label class="field"
+                >Time zone<input
+                  type="text"
+                  list="zones"
+                  autocomplete="off"
+                  required
+                  data-field="timezone" /><datalist id="zones"></datalist></label
+              ><label class="field"
+                >Time format<select data-field="format">
+                  <option value="24">24-hour</option>
+                  <option value="12">12-hour</option>
+                </select></label
+              >
+            </div>
+          </div>
+          <div class="panel" role="tabpanel" id="prayers" aria-labelledby="tab-prayers" hidden>
+            <div class="form-grid">
+              <label class="field"
+                >Calculation method<select data-field="method">
+                  <option value="3">Muslim World League</option>
+                  <option value="4">Umm al-Qura, Makkah</option>
+                  <option value="2">ISNA, North America</option>
+                  <option value="1">University of Islamic Sciences, Karachi</option>
+                  <option value="5">Egyptian General Authority of Survey</option>
+                </select></label
+              ><label class="field"
+                >Asr convention<select data-field="school">
+                  <option value="0">Standard (Shafi‘i, Maliki, Hanbali)</option>
+                  <option value="1">Hanafi</option>
+                </select></label
+              ><label class="field"
+                >Timing source<select data-field="source">
+                  <option value="aladhan">AlAdhan with offline fallback</option>
+                  <option value="local">Calculate on this device</option>
+                </select></label
+              >
+            </div>
+            <div class="prayer-extras">
+              <label class="check-label"
+                ><input type="checkbox" data-field="sunrise" />Include Sunrise in the
+                timeline</label
+              ><span id="source-status" role="status"></span>
+            </div>
+            <details>
+              <summary>Prayer time adjustments</summary>
+              <p>Add or subtract minutes for each event.</p>
+              <div class="offsets" id="offsets"></div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span><img src="brand.svg" width="20" height="20" alt="" />Miqat</span
+      ><span>Inspired by Salah Waybar</span>
+    </footer>
+    <dialog id="guide">
+      <div class="dialog-heading">
+        <h2>Setup guide</h2>
+        <button id="guide-close" aria-label="Close setup guide"><i data-icon="close"></i></button>
+      </div>
+      <ol>
+        <li>
+          <strong>Customize your wallpaper.</strong>
+          <p>
+            Set your location, calculation method, and appearance in the studio. The preview updates
+            as you edit.
+          </p>
+        </li>
+        <li>
+          <strong>Download and extract the ZIP.</strong>
+          <p>
+            Keep the extracted files together. Open <code>index.html</code> in your browser for a
+            full-window preview, or run <code>python3 wayland.py</code> on Hyprland or Sway. On
+            Windows, import the ZIP into Lively Wallpaper or the HTML into Wallpaper Engine.
+          </p>
+        </li>
+        <li>
+          <strong>Change it later.</strong>
+          <p>
+            Edit <code>config.js</code> in a text editor and reload your wallpaper. You can also
+            export a fresh config from this studio and replace the file.
+          </p>
+        </li>
+      </ol>
+      <p class="guide-note">
+        Device location needs access from your browser or wallpaper host. Saved coordinates work
+        offline. Adaptive backgrounds use public-domain National Park Service photos from Wikimedia
+        Commons and include an offline landscape.
+      </p>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script src="config.js"></script>
+    <script src="icons.js"></script>
+    <script src="vendor/praytime.js"></script>
+    <script src="timings.js"></script>
+    <script src="background.js"></script>
+    <script src="wallpaper.js"></script>
+    <script src="export.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>
