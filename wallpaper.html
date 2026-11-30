@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Miqat · Prayer wallpaper</title><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="wallpaper.css"></head>
+<body class="wall-only"><main class="wallpaper" aria-label="Live prayer wallpaper"></main>
+<script src="config.js"></script><script src="icons.js"></script><script src="vendor/praytime.js"></script><script src="timings.js"></script><script src="background.js"></script><script src="wallpaper.js"></script>
+<script>
+const wallpaper=SalahWallpaper.mount(document.querySelector('main'),window.SALAH_CONFIG);
+if(window.SALAH_CONFIG.autoLocation) SalahWallpaper.locate(position=>wallpaper.update({...window.SALAH_CONFIG,...position}),()=>{});
+</script></body></html>

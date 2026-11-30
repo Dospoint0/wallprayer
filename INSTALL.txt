@@ -1,0 +1,34 @@
+MIQAT — LIVE PRAYER WALLPAPER
+
+Extract this archive before opening index.html. The HTML entry point, fonts,
+scripts and config.js must stay together. For a desktop wallpaper, import the
+extracted index.html into an HTML-capable wallpaper host. Wallpaper Engine can
+use the web project; Lively Wallpaper can import the ZIP on Windows.
+
+On Hyprland or Sway, run python3 wayland.py inside the extracted folder.
+It uses GTK 3, gtk-layer-shell, WebKit2GTK 4.1, PyGObject, and Pycairo.
+Use Ctrl+C in that terminal to stop the wallpaper.
+
+Edit config.js with a text editor and reload the wallpaper to apply changes.
+The file is JavaScript containing one configuration object. Preserve its quotes,
+commas, and braces. All options are also available in the Miqat studio.
+Location names are display labels. Set the matching latitude, longitude and
+IANA time zone, or turn on autoLocation to use your device when permitted.
+
+The next event stays centered. The hourglass measures the fraction of time
+remaining between the previous event and the next. Optional Sunrise adds a
+sixth row below center. The five daily prayers are always included.
+
+AlAdhan provides online prayer timings and receives the selected coordinates.
+The local PrayTime calculation works without a connection. Set source to
+"local" for on-device calculation. Offline twilight uses angle-based high
+latitude adjustment; when the solar cycle is unavailable, it uses 48.5 degrees
+latitude in the same hemisphere. Adjustments are in minutes.
+
+Adaptive backgrounds use six public-domain US National Park Service photographs
+through the Wikimedia Commons imageinfo API. Credits and file titles are in
+background.js. Local illustrated landscapes are included for offline use.
+Select "black" to use a plain black background.
+
+PrayTime is distributed under the MIT license in vendor/praytime.js.
+DM Sans and Instrument Serif licenses are included in fonts/.
