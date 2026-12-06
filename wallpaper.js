@@ -127,6 +127,7 @@
          <span data-led-widget="metadata"><i data-icon="pin"></i><bdi class="wall-location" data-led="text"></bdi><i class="date-sep" data-led="divider" aria-hidden="true"></i><span class="wall-date" data-led="text" data-led-widget="calendar"></span></span>
          <details class="wall-details" data-led-widget="metadata"><summary><span data-led="text"></span></summary><dl></dl></details>
        </div>
+       <a class="wall-photo-credit" href="https://www.pexels.com/photo/majestic-view-of-ottoman-style-mosque-in-istanbul-41144947/" target="_blank" rel="noopener noreferrer">Photo by elif sa on Pexels</a>
        <div class="wall-error" hidden></div>`,
     );
     fillSalahIcons(root);

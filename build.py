@@ -11,7 +11,7 @@ OUT = ROOT / "dist"
 ASSETS = [
     "wallpaper.html", "wallpaper.css", "fonts.css", "icons.js",
     "background.js", "wallpaper.js", "vendor/praytime.js", "INSTALL.txt",
-    "project.json", "LivelyInfo.json", "wayland.py", "images/ottoman-courtyard.webp",
+    "project.json", "LivelyInfo.json", "wayland.py",
 ]
 ASSETS.extend(str(file.relative_to(ROOT)) for file in sorted((ROOT / "fonts").glob("*")))
 OUT.mkdir(exist_ok=True)

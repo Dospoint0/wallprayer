@@ -35,9 +35,11 @@ All wallpaper settings are available in the studio and in `config.js`. The previ
 | iqamahOffsets | Optional offsets in minutes after each obligatory prayer start. An empty field or `null` disables that countdown. |
 | format, font, scale | 12 or 24 as strings, mono/sans/serif, 75–135 percent. |
 | textColor, accentColor, fullColor, emptyColor | Six-digit hex colours. The hourglass interpolates between the two endpoints. |
-| background | `courtyard` for the bundled Ottoman mosque scene, `adaptive-local` for offline colors, `adaptive` for online landscapes, or `black`. Adaptive backgrounds follow the current prayer interval, including the change at sunrise. |
+| background | `courtyard` for an Ottoman mosque photo with a gradient fallback, `adaptive-local` for offline colors, `adaptive` for online landscapes, or `black`. Adaptive backgrounds follow the current prayer interval, including the change at sunrise. |
 
-The studio reads the previous saved settings and portable `config.js` files, including numeric method IDs and `autoLocation`. Prayer calculation happens on-device. The default Ottoman courtyard is a generated image bundled for offline use. The optional online landscapes request public-domain National Park Service photographs from Wikimedia Commons without sending the configured coordinates. File names and photographer credits are in `background.js`. [MediaWiki imageinfo API](https://www.mediawiki.org/wiki/API:Imageinfo)
+The default courtyard photo is by elif sa. It loads from Pexels and falls back to a sand-and-blue gradient when offline. [Photo on Pexels](https://www.pexels.com/photo/majestic-view-of-ottoman-style-mosque-in-istanbul-41144947/) · [Pexels license](https://www.pexels.com/license/)
+
+The studio reads the previous saved settings and portable `config.js` files, including numeric method IDs and `autoLocation`. Prayer calculation happens on-device. The optional online landscapes request public-domain National Park Service photographs from Wikimedia Commons without sending the configured coordinates. File names and photographer credits are in `background.js`. [MediaWiki imageinfo API](https://www.mediawiki.org/wiki/API:Imageinfo)
 
 ## LED display
 

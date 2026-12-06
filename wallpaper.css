@@ -1,3 +1,8 @@
+:root {
+  --courtyard-photo: url("https://images.pexels.com/photos/41144947/pexels-photo-41144947.jpeg?auto=compress&cs=tinysrgb&w=1920");
+  --courtyard-gradient: linear-gradient(160deg, #19384d, #3e6d88 57%, #9b7752);
+}
+
 .wallpaper {
   --ink: #f4f6ef;
   --accent: #bde3ba;
@@ -508,7 +513,8 @@ body.wall-only {
 }
 
 .wallpaper[data-mode="courtyard"] .wall-art {
-  background: #19384d url("images/ottoman-courtyard.webp") center 47% / cover no-repeat;
+  background: var(--courtyard-photo) center 55% / cover no-repeat,
+    var(--courtyard-gradient);
 }
 
 .wallpaper[data-mode="courtyard"] .wall-shade {
@@ -525,6 +531,36 @@ body.wall-only {
 .wallpaper[data-mode="courtyard"] :is(.wall-details summary, .wall-details dl, .reminder-open) {
   background: #142a3aeb;
   border-color: #e5c29755;
+}
+
+.wall-photo-credit {
+  display: none;
+}
+
+.wallpaper[data-mode="courtyard"] .wall-meta {
+  bottom: max(26px, 5.3%);
+}
+
+.wallpaper[data-mode="courtyard"] .wall-photo-credit {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 50%;
+  inset-block-end: 6px;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #102536df;
+  color: #fff5e4;
+  font: 500 11px/1.25 "Miqat Sans", Arial, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.wall-photo-credit:focus-visible {
+  outline: 2px solid #aedcff;
+  outline-offset: 1px;
 }
 
 @container (max-width: 650px) {

@@ -425,7 +425,8 @@ select {
   overflow: hidden;
 }
 .courtyard-thumb {
-  background: #25495e url("images/ottoman-courtyard.webp") center / cover;
+  background: var(--courtyard-photo) center 55% / cover no-repeat,
+    var(--courtyard-gradient);
 }
 .gradient-thumb {
   background: linear-gradient(#264e67, #8daab4 60%, #d8aa79);

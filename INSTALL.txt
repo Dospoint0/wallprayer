@@ -42,8 +42,12 @@ Optional online landscapes use public-domain US National Park Service photograph
 through the Wikimedia Commons imageinfo API. Credits and file titles are in
 background.js. The current prayer interval selects the photograph, including
 Sunrise. A colour gradient is used when the photograph is unavailable.
-The default "courtyard" scene is bundled for offline use. Select
-"adaptive-local" for offline colors or "black" for a black background.
+The default "courtyard" scene loads "Majestic View of Ottoman-Style Mosque
+in Istanbul" by elif sa from Pexels. The display uses a gradient offline.
+Photo: https://www.pexels.com/photo/majestic-view-of-ottoman-style-mosque-in-istanbul-41144947/
+License: https://www.pexels.com/license/
+Select "adaptive-local" for offline colors that follow prayer intervals,
+or "black" for a black background.
 
 PrayTime is distributed under the MIT license in vendor/praytime.js.
 DM Sans, Instrument Serif, and the Noto-derived fonts include licenses in fonts/.
