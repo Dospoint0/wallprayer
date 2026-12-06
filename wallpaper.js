@@ -39,54 +39,6 @@
   };
   const localeFor = (language) => (language === "ar" ? "ar" : "en-GB");
   const numeralsFor = (language, setting) => setting === "auto" ? (language === "ar" ? "arab" : "latn") : setting;
-  function interpolate(a, b, p) {
-    const channel = (value, i) => parseInt(value.slice(i, i + 2), 16);
-    return (
-      "rgb(" +
-      [1, 3, 5].map((i) => Math.round(channel(a, i) * (1 - p) + channel(b, i) * p)).join(",") +
-      ")"
-    );
-  }
-  // Each row has a known capacity. Fill from the neck up and the base up.
-  const widths = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
-  const capacity = widths.reduce((total, w) => total + 2 * w - 1, 0);
-  function bulb(upper, amount, second) {
-    let available = Math.round(amount * capacity);
-    const rows = [];
-    for (let j = widths.length - 1; j >= 0; j--) {
-      const w = upper ? widths[j] : widths[widths.length - 1 - j];
-      const inner = 2 * w - 1,
-        filled = Math.min(inner, available);
-      available -= filled;
-      const start = Math.floor((inner - filled) / 2);
-      let grains = "";
-      for (let x = 0; x < inner; x++) {
-        let glyph = " ";
-        if (x >= start && x < start + filled)
-          glyph = ".:+*"[(j * 7 + x * 3 + Math.floor(x / 3)) % 4];
-        else if (!upper && x === w - 1 && (j + second) % 4 === 0 && amount < 1) glyph = ":";
-        grains += glyph;
-      }
-      const margin = " ".repeat(widths[0] - w);
-      rows.unshift(
-        margin +
-          '<span class="glass">' +
-          (upper ? "\\" : "/") +
-          '</span><span class="sand-grain">' +
-          grains +
-          '</span><span class="glass">' +
-          (upper ? "/" : "\\") +
-          "</span>" +
-          margin,
-      );
-    }
-    return rows.join("\n");
-  }
-  function glass(p, sec) {
-    const cap = '<span class="frame">+' + "=".repeat(2 * widths[0] - 1) + "+</span>";
-    const neck = '<span class="glass">' + " ".repeat(widths[0] - 1) + "|:|</span>";
-    return [cap, bulb(true, p, sec), neck, bulb(false, 1 - p, sec), cap].join("\n");
-  }
   function makeDotMatrix() {
     const matrix = document.createElement("div");
     matrix.className = "prayer-dots";
@@ -114,12 +66,7 @@
              <div class="wall-secondary" data-led-widget="countdown" hidden><span data-led="text"></span> <bdi data-led="text" dir="ltr"></bdi></div>
              <div class="wall-window" data-led-widget="progress"><span data-led="text"></span> <progress max="1" value="0" data-led="progress" hidden></progress></div>
            </div>
-           <time class="wall-clock" data-led-widget="clock" dir="ltr" hidden><span data-led="clock"></span><small data-led-widget="clockPeriod" data-led="text"></small></time>
-           <div class="hour-unit" data-led-widget="hourglass">
-             <pre aria-hidden="true" dir="ltr" data-led="hourglass"></pre>
-             <div class="remain" data-led-widget="progress"><b data-led="text"></b> <span data-led="text"></span></div>
-             <div class="meter" aria-hidden="true" data-led-widget="progress" data-led="progress"><i></i></div>
-           </div>
+           <time class="wall-clock" data-led-widget="clock" dir="ltr"><span data-led="clock"></span><small data-led-widget="clockPeriod" data-led="text"></small></time>
          </div>
          <div class="prayer-list" data-led-widget="timeline" aria-label="Prayer timeline"></div>
        </div>
@@ -135,16 +82,13 @@
     const card = MiqatEngine.mountReminderCard(root, node(".wall-clock"), onPin);
     let reminderState = null;
     const led = MiqatEngine.mountLedRenderer(root);
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    let timer, inView = true, glassMarkup = "";
+    let timer, inView = true;
     let config, schedule, events = [], listKey = "", detailsKey = "", scheduleDay = null;
-    let timeFmt, clockFmt, countdownNumber, percentFmt, dayFmt;
+    let timeFmt, clockFmt, countdownNumber, dayFmt;
     let status = "";
     const rows = node(".prayer-list"),
       art = node(".wall-art"),
-      hour = node(".hour-unit pre"),
       clock = node(".wall-clock"),
-      hourUnit = node(".hour-unit"),
       calendar = node(".wall-calendar"),
       details = node(".wall-details"),
       languageNodes = [node(".wall-context"), calendar, details];
@@ -331,33 +275,16 @@
         }
         listKey = key;
       }
-      const seconds = Math.max(0, Math.ceil((next.time - now) / 1000));
-      const frac = Math.max(0, Math.min(1, (next.time - now) / (next.time - previous.time)));
       setText(node(".countdown bdi"), countdown(next.time, now));
-      if (!clock.hidden) {
-        const parts = clockFmt.formatToParts(now);
-        const period = parts.find((part) => part.type === "dayPeriod")?.value ?? "";
-        setText(clock.firstElementChild, parts
-          .filter(({ type }) => type === "hour" || type === "minute")
-          .map(({ value }) => value)
-          .join(":"));
-        setText(clock.lastElementChild, period);
-        clock.lastElementChild.hidden = !period;
-        clock.dateTime = new Date(now).toISOString();
-      }
-      if (!hourUnit.hidden) {
-        const ledHourglass = config.appearance.mode === "dot" && config.appearance.ledWidgets.includes("hourglass");
-        const still = motion.matches || config.performance.lowPower || ledHourglass;
-        const markup = glass(frac, still ? 0 : seconds);
-        if (markup !== glassMarkup) {
-          glassMarkup = markup;
-          hour.innerHTML = markup;
-        }
-        setText(node(".remain b"), percentFmt.format(frac));
-        node(".meter i").style.width = frac * 100 + "%";
-        node(".meter").dataset.ledValue = frac;
-        root.style.setProperty("--sand", interpolate(config.emptyColor, config.fullColor, frac));
-      }
+      const parts = clockFmt.formatToParts(now);
+      const period = parts.find((part) => part.type === "dayPeriod")?.value ?? "";
+      setText(clock.firstElementChild, parts
+        .filter(({ type }) => type === "hour" || type === "minute")
+        .map(({ value }) => value)
+        .join(":"));
+      setText(clock.lastElementChild, period);
+      clock.lastElementChild.hidden = !period;
+      clock.dateTime = new Date(now).toISOString();
       const currentPhase = schedule.timeline.reduce((phase, event) =>
         event.time <= now && event.name !== "Midnight" ? event.name : phase, undefined);
       SalahLandscape.mount(art, currentPhase, config.background);
@@ -373,8 +300,7 @@
       const engineChanged = !previous || Object.keys(engine).some(key =>
         JSON.stringify(previous[key]) !== JSON.stringify(config[key]));
       const viewChanged = !previous || previous.layout.template !== config.layout.template ||
-        ["background", "leftLanguage", "rightLanguage", "textColor", "accentColor", "fullColor", "emptyColor",
-          "scale", "font", "leftDisplay"].some(key => previous[key] !== config[key]);
+        ["background", "leftLanguage", "rightLanguage", "textColor", "accentColor", "scale", "font"].some(key => previous[key] !== config[key]);
       if (!engineChanged && !viewChanged && previous.appearance.mode === config.appearance.mode) {
         const remindersChanged = JSON.stringify(previous.reminders) !== JSON.stringify(reminders);
         if (remindersChanged || previous.performance.lowPower !== config.performance.lowPower) {
@@ -409,16 +335,8 @@
         numberingSystem: rightNumerals, minimumIntegerDigits: 2,
         useGrouping: false,
       });
-      percentFmt = new Intl.NumberFormat(leftLocale, { style: "percent", numberingSystem: leftNumerals });
-      const minimal = config.layout.template === "minimal";
-      clock.hidden = !minimal && config.leftDisplay !== "clock" && config.leftDisplay !== "both";
-      hourUnit.hidden = minimal || config.leftDisplay === "clock";
-      rows.hidden = minimal;
-      root.dataset.leftDisplay = config.leftDisplay || "hourglass";
+      rows.hidden = config.layout.template === "minimal";
       clock.lang = leftArabic ? "ar" : "en";
-      node(".remain").lang = clock.lang;
-      node(".remain").dir = leftArabic ? "rtl" : "ltr";
-      node(".remain span").textContent = leftArabic ? "متبقٍّ" : "remaining";
       rows.lang = rightArabic ? "ar" : "en";
       rows.dir = rightArabic ? "rtl" : "ltr";
       rows.setAttribute("aria-label", rightArabic ? "مواقيت الصلاة" : "Prayer timeline");

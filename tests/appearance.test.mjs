@@ -6,14 +6,14 @@ test("Renderer settings use safe defaults for older saved configurations", () =>
   const { appearance, layout, performance } = engine.normalizeAppearance({ version: 2 });
   assert.equal(appearance.mode, "dot");
   assert.equal(appearance.preset, "pastel");
-  assert.deepEqual(appearance.ledWidgets, ["clock", "hourglass"]);
+  assert.deepEqual(appearance.ledWidgets, ["clock"]);
   assert.equal(layout.template, "split");
   assert.deepEqual(performance, { fps: 30, lowPower: false });
 });
 
 test("LED selections retain deliberate empty lists and filter duplicate or unknown elements", () => {
   const selected = engine.normalizeAppearance({
-    appearance: { mode: "vector", ledWidgets: ["reminder", "clock", "clock", "invalid"] },
+    appearance: { mode: "vector", ledWidgets: ["reminder", "clock", "clock", "hourglass", "invalid"] },
   });
   assert.deepEqual(selected.appearance.ledWidgets, ["clock", "reminder"]);
   assert.deepEqual(engine.normalizeAppearance({ appearance: { ledWidgets: [] } }).appearance.ledWidgets, []);

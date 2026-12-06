@@ -275,7 +275,7 @@ export function mountLedRenderer(root: HTMLElement): Renderer | null {
       if (!enabledWidgets.has(group)) continue;
       const kind = element.dataset.led as Kind;
       const rect = visibleRect(element, kind, bounds, range);
-      const text = kind === "hourglass" ? element.textContent : element.textContent?.trim() ?? "";
+      const text = element.textContent?.trim() ?? "";
       if (!rect || !rect.width || !rect.height || ((kind === "text" || kind === "clock") && !text)) continue;
       const style = getComputedStyle(element);
       const styleConfig = options.appearance.widgets[group]

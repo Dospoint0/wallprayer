@@ -15,11 +15,11 @@
     const saved = JSON.parse(localStorage.getItem(storage) ?? localStorage.getItem("miqat.studio.v1")) || {};
     for (const [key, choices] of Object.entries({
       background: ["courtyard", "adaptive-local", "adaptive", "black"], font: ["mono", "sans", "serif"],
-      leftDisplay: ["hourglass", "clock", "both"], leftLanguage: ["en", "ar"], rightLanguage: ["en", "ar"],
+      leftLanguage: ["en", "ar"], rightLanguage: ["en", "ar"],
     })) {
       if (choices.includes(saved[key])) config[key] = saved[key];
     }
-    for (const key of ["accentColor", "textColor", "emptyColor", "fullColor"])
+    for (const key of ["accentColor", "textColor"])
       if (typeof saved[key] === "string" && /^#[a-f0-9]{6}$/i.test(saved[key])) config[key] = saved[key];
     if (Number.isFinite(saved.scale)) config.scale = Math.min(135, Math.max(75, saved.scale));
     Object.assign(config, normalizeAppearance({ ...window.SALAH_CONFIG, ...saved }), normalizeEngineConfig({

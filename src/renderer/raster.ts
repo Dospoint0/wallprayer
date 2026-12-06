@@ -11,7 +11,7 @@ export interface DotMask {
   offsetX: number;
   offsetY: number;
 }
-export type Kind = "text" | "clock" | "hourglass" | "icon" | "progress" | "divider";
+export type Kind = "text" | "clock" | "icon" | "progress" | "divider";
 const SUPERSAMPLE = 3;
 
 export function createRasterizer() {
@@ -27,7 +27,7 @@ export function createRasterizer() {
     const fontSize = parseFloat(style.fontSize);
     const naturalPitch = led.dotSize + led.gap;
     const textPitch = fontSize / (style.direction === "rtl" || /\p{Script=Arabic}/u.test(text) ? 14 : 11);
-    const pitch = kind === "text" || kind === "clock" || kind === "hourglass"
+    const pitch = kind === "text" || kind === "clock"
       ? Math.min(naturalPitch, textPitch) : naturalPitch;
     const bitmap = kind === "clock" && led.face !== "font" ? clockBitmap(text, led.face) : null;
     if (bitmap) {
@@ -80,16 +80,12 @@ export function createRasterizer() {
       ctx.fillStyle = "white";
       ctx.font = [style.fontStyle, style.fontWeight, style.fontSize, style.fontFamily].join(" ");
       ctx.direction = style.direction === "rtl" ? "rtl" : "ltr";
-      ctx.textAlign = kind === "hourglass" ? "left" : "center";
+      ctx.textAlign = "center";
       ctx.textBaseline = "alphabetic";
       if ("letterSpacing" in ctx) ctx.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
-      const lines = kind === "hourglass" ? text.split("\n") : [text];
-      const lineHeight = kind === "hourglass" ? height / lines.length : height;
-      lines.forEach((line, row) => {
-        const metrics = ctx.measureText(line);
-        const baseline = (lineHeight + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
-        ctx.fillText(line, kind === "hourglass" ? 0 : width / 2, row * lineHeight + (baseline || lineHeight * 0.8), width);
-      });
+      const metrics = ctx.measureText(text);
+      const baseline = (height + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
+      ctx.fillText(text, width / 2, baseline || height * 0.8, width);
     }
 
     const source = ctx.getImageData(0, 0, pixelsWide, pixelsHigh).data;

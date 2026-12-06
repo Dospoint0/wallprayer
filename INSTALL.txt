@@ -16,12 +16,10 @@ Set the matching latitude, longitude and IANA time zone, choose a bundled
 city in the studio, or use locationMode "device" to use your device location
 when permitted. The device mode uses the system time zone and saved fallback.
 
-The next event stays centered. The hourglass measures the fraction of time
-remaining between the previous event and the next. Two passed events sit above
-it, with the rest of the upcoming rotation below. Sunrise and Islamic midnight
-are optional. Midnight can use sunset to sunrise or sunset to Fajr. The left
-side can show the hourglass, a digital clock, or both. Choose English or Arabic
-independently for the left display and timeline.
+The timeline highlights the next event and shows its countdown. Two past
+events sit above it, with the upcoming rotation below. Sunrise and Islamic
+midnight are optional. Midnight can use sunset to sunrise or sunset to Fajr.
+Choose English or Arabic independently for the clock and timeline.
 
 PrayTime calculates on-device without a connection. Choose the calculation
 convention, Asr school, twilight rule, and polar fallback in the studio.

@@ -1,6 +1,6 @@
 # Miqat
 
-A configurable live prayer wallpaper and GitHub Pages studio based on Salah Waybar. The clock, timeline, Hijri date, and hourglass can be displayed as an LED panel or in clean vector mode. Prayer calculation runs on-device.
+A configurable live prayer wallpaper and GitHub Pages studio based on Salah Waybar. The clock, timeline, and Hijri date can be displayed as an LED panel or in clean vector mode. Prayer calculation runs on-device.
 
 ## Open the studio
 
@@ -30,11 +30,11 @@ All wallpaper settings are available in the studio and in `config.js`. The previ
 | midnight, duhaOffset, imsakOffset, tahajjud | The Daily times panel shows the midnight midpoint from sunset to the next Fajr, or to sunrise if selected. The `off` value omits midnight from the timeline. Duha starts 15 minutes after astronomical sunrise by default. Imsak is a reminder 10 minutes before adjusted Fajr by default. Tahajjud display is optional. |
 | fridayMode, ramadanMode | Emphasize Friday Dhuhr with the Jumu’ah label and prioritize Imsak/Suhoor or Iftar during Ramadan. Jumu’ah shows the calculated start of Dhuhr. Set iqamah offsets separately. |
 | hijriCalendar, hijriCorrection, hijriSunset, numerals | Umm al-Qura or Islamic civil, correction of −2 to +2 calendar days, optional sunset rollover, and Latin or Arabic-Indic digits. |
-| leftDisplay, leftLanguage, rightLanguage | hourglass, clock, or both, with English (en) or Arabic (ar) selectable independently on each side. |
+| leftLanguage, rightLanguage | English (en) or Arabic (ar), selectable independently for the clock and timeline. |
 | adjustments | Minute offsets per named event, from −60 to +60. |
 | iqamahOffsets | Optional offsets in minutes after each obligatory prayer start. An empty field or `null` disables that countdown. |
 | format, font, scale | 12 or 24 as strings, mono/sans/serif, 75–135 percent. |
-| textColor, accentColor, fullColor, emptyColor | Six-digit hex colours. The hourglass interpolates between the two endpoints. |
+| textColor, accentColor | Six-digit hex colors for the wallpaper text and countdown. |
 | background | `courtyard` for an Ottoman mosque photo with a gradient fallback, `adaptive-local` for offline colors, `adaptive` for online landscapes, or `black`. Adaptive backgrounds follow the current prayer interval, including the change at sunrise. |
 
 The default courtyard photo is by elif sa. It loads from Pexels and falls back to a sand-and-blue gradient when offline. [Photo on Pexels](https://www.pexels.com/photo/majestic-view-of-ottoman-style-mosque-in-istanbul-41144947/) · [Pexels license](https://www.pexels.com/license/)
@@ -43,7 +43,7 @@ The studio reads the previous saved settings and portable `config.js` files, inc
 
 ## LED display
 
-In **Appearance**, choose **LED dots** or **Clean vector**, a preset, and a split, centered, sidebar, or minimal layout. Open **LED elements** under **Display mode** to choose which widgets use dots. The clock digits and hourglass artwork are selected by default. **LED styling** sets dot shape, size, spacing, glow, colors, brightness, gradients, and clock motion. Its **Style** picker lets a widget override global settings. Classic 5×7 and seven-segment faces cover Latin clock digits. Arabic-Indic clock digits and text are sampled from the selected font. Short previews prioritize the clock and timeline in the centered layout.
+In **Appearance**, choose **LED dots** or **Clean vector**, a preset, and a split, centered, sidebar, or minimal layout. Open **LED elements** under **Display mode** to choose which widgets use dots. The clock digits are selected by default. **LED styling** sets dot shape, size, spacing, glow, colors, brightness, gradients, and clock motion. Its **Style** picker lets a widget override global settings. Classic 5×7 and seven-segment faces cover Latin clock digits. Arabic-Indic clock digits and text are sampled from the selected font. Short previews prioritize the clock and timeline in the centered layout.
 
 The [renderer](src/renderer/index.ts) keeps the HTML controls and accessible text in place. It shapes text in a local canvas, samples it into dots, caches the resulting masks and static canvas stamps, and repaints the parts that change. The **Performance** controls set a 30 FPS ceiling by default. Low power updates the display every two seconds, limits paint to 10 FPS and 1× pixel density, and disables glow and clock animation. The renderer pauses for hidden documents and out-of-view previews, and follows reduced-motion preferences.
 
@@ -59,7 +59,7 @@ DM Sans and Instrument Serif are bundled under their included OFL notices. The s
 
 ## Contextual reminders
 
-The card beneath the clock draws from [19 curated entries](src/content/reminders.json) bundled with the wallpaper. It sits below the hourglass when the clock is hidden. Open a card to read the Arabic and English alongside its reference, grading, and any prescribed repeat count. Pin a card to keep it across prayer windows and reloads. **Appearance → Reminders** sets the language and rotation interval, disables the card, or clears the pin. Studio exports include those settings.
+The card beneath the clock draws from [19 curated entries](src/content/reminders.json) bundled with the wallpaper. Open a card to read the Arabic and English alongside its reference, grading, and any prescribed repeat count. Pin a card to keep it across prayer windows and reloads. **Appearance → Reminders** sets the language and rotation interval, disables the card, or clears the pin. Studio exports include those settings.
 
 Reminders follow the local prayer schedule, weekday, and corrected Hijri calendar. Newly opening high-priority windows can switch the card immediately. Within a window, the default eight-minute rotation favors eligible entries shown least recently. Post-prayer prompts start five minutes after scheduled iqamah, or five minutes after the calculated prayer start when no iqamah offset is configured. The app uses times from the schedule to cue reminders.
 

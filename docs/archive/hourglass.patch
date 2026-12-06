@@ -1,0 +1,624 @@
+diff --git b/INSTALL.txt a/INSTALL.txt
+index 05d56d0..33111ab 100644
+--- b/INSTALL.txt
++++ a/INSTALL.txt
+@@ -16,10 +16,12 @@ Set the matching latitude, longitude and IANA time zone, choose a bundled
+ city in the studio, or use locationMode "device" to use your device location
+ when permitted. The device mode uses the system time zone and saved fallback.
+
+-The timeline highlights the next event and shows its countdown. Two past
+-events sit above it, with the upcoming rotation below. Sunrise and Islamic
+-midnight are optional. Midnight can use sunset to sunrise or sunset to Fajr.
+-Choose English or Arabic independently for the clock and timeline.
++The next event stays centered. The hourglass measures the fraction of time
++remaining between the previous event and the next. Two passed events sit above
++it, with the rest of the upcoming rotation below. Sunrise and Islamic midnight
++are optional. Midnight can use sunset to sunrise or sunset to Fajr. The left
++side can show the hourglass, a digital clock, or both. Choose English or Arabic
++independently for the left display and timeline.
+
+ PrayTime calculates on-device without a connection. Choose the calculation
+ convention, Asr school, twilight rule, and polar fallback in the studio.
+diff --git b/LivelyInfo.json a/LivelyInfo.json
+index fd2baec..88b53b7 100644
+--- b/LivelyInfo.json
++++ a/LivelyInfo.json
+@@ -1 +1 @@
+-{"AppVersion":"2.0.0.0","Title":"Miqat — Prayer wallpaper","Desc":"Live prayer timeline and digital clock","Author":"Miqat","License":null,"Contact":null,"Type":1,"FileName":"index.html","IsAbsolutePath":false,"Arguments":null}
++{"AppVersion":"2.0.0.0","Title":"Miqat — Prayer wallpaper","Desc":"Live prayer timeline and ASCII hourglass","Author":"Miqat","License":null,"Contact":null,"Type":1,"FileName":"index.html","IsAbsolutePath":false,"Arguments":null}
+diff --git b/README.md a/README.md
+index d1f406e..9d957b7 100644
+--- b/README.md
++++ a/README.md
+@@ -1,6 +1,6 @@
+ # Miqat
+
+-A configurable live prayer wallpaper and GitHub Pages studio based on Salah Waybar. The clock, timeline, and Hijri date can be displayed as an LED panel or in clean vector mode. Prayer calculation runs on-device.
++A configurable live prayer wallpaper and GitHub Pages studio based on Salah Waybar. The clock, timeline, Hijri date, and hourglass can be displayed as an LED panel or in clean vector mode. Prayer calculation runs on-device.
+
+ ## Open the studio
+
+@@ -30,11 +30,11 @@ All wallpaper settings are available in the studio and in `config.js`. The previ
+ | midnight, duhaOffset, imsakOffset, tahajjud | The Daily times panel shows the midnight midpoint from sunset to the next Fajr, or to sunrise if selected. The `off` value omits midnight from the timeline. Duha starts 15 minutes after astronomical sunrise by default. Imsak is a reminder 10 minutes before adjusted Fajr by default. Tahajjud display is optional. |
+ | fridayMode, ramadanMode | Emphasize Friday Dhuhr with the Jumu’ah label and prioritize Imsak/Suhoor or Iftar during Ramadan. Jumu’ah shows the calculated start of Dhuhr. Set iqamah offsets separately. |
+ | hijriCalendar, hijriCorrection, hijriSunset, numerals | Umm al-Qura or Islamic civil, correction of −2 to +2 calendar days, optional sunset rollover, and Latin or Arabic-Indic digits. |
+-| leftLanguage, rightLanguage | English (en) or Arabic (ar), selectable independently for the clock and timeline. |
++| leftDisplay, leftLanguage, rightLanguage | hourglass, clock, or both, with English (en) or Arabic (ar) selectable independently on each side. |
+ | adjustments | Minute offsets per named event, from −60 to +60. |
+ | iqamahOffsets | Optional offsets in minutes after each obligatory prayer start. An empty field or `null` disables that countdown. |
+ | format, font, scale | 12 or 24 as strings, mono/sans/serif, 75–135 percent. |
+-| textColor, accentColor | Six-digit hex colors for the wallpaper text and countdown. |
++| textColor, accentColor, fullColor, emptyColor | Six-digit hex colours. The hourglass interpolates between the two endpoints. |
+ | background | `courtyard` for an Ottoman mosque photo with a gradient fallback, `adaptive-local` for offline colors, `adaptive` for online landscapes, or `black`. Adaptive backgrounds follow the current prayer interval, including the change at sunrise. |
+
+ The default courtyard photo is by elif sa. It loads from Pexels and falls back to a sand-and-blue gradient when offline. [Photo on Pexels](https://www.pexels.com/photo/majestic-view-of-ottoman-style-mosque-in-istanbul-41144947/) · [Pexels license](https://www.pexels.com/license/)
+@@ -43,7 +43,7 @@ The studio reads the previous saved settings and portable `config.js` files, inc
+
+ ## LED display
+
+-In **Appearance**, choose **LED dots** or **Clean vector**, a preset, and a split, centered, sidebar, or minimal layout. Open **LED elements** under **Display mode** to choose which widgets use dots. The clock digits are selected by default. **LED styling** sets dot shape, size, spacing, glow, colors, brightness, gradients, and clock motion. Its **Style** picker lets a widget override global settings. Classic 5×7 and seven-segment faces cover Latin clock digits. Arabic-Indic clock digits and text are sampled from the selected font. Short previews prioritize the clock and timeline in the centered layout.
++In **Appearance**, choose **LED dots** or **Clean vector**, a preset, and a split, centered, sidebar, or minimal layout. Open **LED elements** under **Display mode** to choose which widgets use dots. The clock digits and hourglass artwork are selected by default. **LED styling** sets dot shape, size, spacing, glow, colors, brightness, gradients, and clock motion. Its **Style** picker lets a widget override global settings. Classic 5×7 and seven-segment faces cover Latin clock digits. Arabic-Indic clock digits and text are sampled from the selected font. Short previews prioritize the clock and timeline in the centered layout.
+
+ The [renderer](src/renderer/index.ts) keeps the HTML controls and accessible text in place. It shapes text in a local canvas, samples it into dots, caches the resulting masks and static canvas stamps, and repaints the parts that change. The **Performance** controls set a 30 FPS ceiling by default. Low power updates the display every two seconds, limits paint to 10 FPS and 1× pixel density, and disables glow and clock animation. The renderer pauses for hidden documents and out-of-view previews, and follows reduced-motion preferences.
+
+@@ -59,7 +59,7 @@ DM Sans and Instrument Serif are bundled under their included OFL notices. The s
+
+ ## Contextual reminders
+
+-The card beneath the clock draws from [19 curated entries](src/content/reminders.json) bundled with the wallpaper. Open a card to read the Arabic and English alongside its reference, grading, and any prescribed repeat count. Pin a card to keep it across prayer windows and reloads. **Appearance → Reminders** sets the language and rotation interval, disables the card, or clears the pin. Studio exports include those settings.
++The card beneath the clock draws from [19 curated entries](src/content/reminders.json) bundled with the wallpaper. It sits below the hourglass when the clock is hidden. Open a card to read the Arabic and English alongside its reference, grading, and any prescribed repeat count. Pin a card to keep it across prayer windows and reloads. **Appearance → Reminders** sets the language and rotation interval, disables the card, or clears the pin. Studio exports include those settings.
+
+ Reminders follow the local prayer schedule, weekday, and corrected Hijri calendar. Newly opening high-priority windows can switch the card immediately. Within a window, the default eight-minute rotation favors eligible entries shown least recently. Post-prayer prompts start five minutes after scheduled iqamah, or five minutes after the calculated prayer start when no iqamah offset is configured. The app uses times from the schedule to cue reminders.
+
+diff --git b/config.js a/config.js
+index 618dd46..61b360c 100644
+--- b/config.js
++++ a/config.js
+@@ -12,11 +12,14 @@ window.SALAH_CONFIG = {
+   format: "24",
+   background: "courtyard",
+   font: "mono",
++  leftDisplay: "both",
+   leftLanguage: "en",
+   rightLanguage: "en",
+   scale: 100,
+   textColor: "#fff5e4",
+   accentColor: "#bfe3ff",
++  fullColor: "#efd2a0",
++  emptyColor: "#d29b76",
+   appearance: { preset: "courtyard" },
+   adjustments: { Fajr: 0, Sunrise: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0, Midnight: 0 },
+ };
+diff --git b/index.html a/index.html
+index d13c775..2bc65da 100644
+--- b/index.html
++++ a/index.html
+@@ -141,12 +141,19 @@
+                 ><span>Display scale <output id="scale-output">100%</output></span
+                 ><input type="range" min="75" max="135" step="5" data-field="scale"
+               /></label>
++              <label class="field"
++                >Left display<select data-field="leftDisplay">
++                  <option value="hourglass">Hourglass</option>
++                  <option value="clock">Digital clock</option>
++                  <option value="both">Digital clock and hourglass</option>
++                </select></label
++              >
+               <label class="field">Arabic font<select id="wall-arabic-font">
+                 <option value="naskh">Naskh</option>
+                 <option value="kufi">Kufi</option>
+               </select></label>
+               <label class="field"
+-                >Clock language<select data-field="leftLanguage">
++                >Left display language<select data-field="leftLanguage">
+                   <option value="en">English</option>
+                   <option value="ar">Arabic · العربية</option>
+                 </select></label
+@@ -162,7 +169,9 @@
+               <legend>Vector colors</legend>
+               <div class="color-grid">
+                 <label><input type="color" data-field="textColor" />Wallpaper text</label
+-                ><label><input type="color" data-field="accentColor" />Countdown</label>
++                ><label><input type="color" data-field="accentColor" />Countdown</label
++                ><label><input type="color" data-field="fullColor" />Full hourglass</label
++                ><label><input type="color" data-field="emptyColor" />Empty hourglass</label>
+               </div>
+             </fieldset>
+             <details>
+diff --git b/project.json a/project.json
+index fe79953..899714a 100644
+--- b/project.json
++++ a/project.json
+@@ -1 +1 @@
+-{"title":"Miqat — Prayer wallpaper","type":"web","file":"index.html","description":"A rotating prayer timeline and digital clock. Edit config.js to customize."}
++{"title":"Miqat — Prayer wallpaper","type":"web","file":"index.html","description":"A rotating prayer timeline and ASCII hourglass. Edit config.js to customize."}
+diff --git b/src/config/appearance.ts a/src/config/appearance.ts
+index f0f181d..1fbff4e 100644
+--- b/src/config/appearance.ts
++++ a/src/config/appearance.ts
+@@ -1,6 +1,7 @@
+ export const LED_WIDGETS = {
+   clock: "Clock",
+   clockPeriod: "Clock AM/PM",
++  hourglass: "Hourglass",
+   timeline: "Prayer timeline",
+   countdown: "Countdowns",
+   progress: "Prayer progress",
+@@ -100,7 +101,7 @@ export function normalizeAppearance(value: unknown): AppearanceConfig {
+       ? appearance.preset as Preset : "pastel";
+   const widgets = record(appearance.widgets);
+   const widgetNames = Object.keys(LED_WIDGETS) as LedWidget[];
+-  const selected = Array.isArray(appearance.ledWidgets) ? appearance.ledWidgets : ["clock"];
++  const selected = Array.isArray(appearance.ledWidgets) ? appearance.ledWidgets : ["clock", "hourglass"];
+   const fps = performance.fps;
+   return {
+     appearance: {
+diff --git b/src/renderer/index.ts a/src/renderer/index.ts
+index 7ed01d6..fdc808d 100644
+--- b/src/renderer/index.ts
++++ a/src/renderer/index.ts
+@@ -275,7 +275,7 @@ export function mountLedRenderer(root: HTMLElement): Renderer | null {
+       if (!enabledWidgets.has(group)) continue;
+       const kind = element.dataset.led as Kind;
+       const rect = visibleRect(element, kind, bounds, range);
+-      const text = element.textContent?.trim() ?? "";
++      const text = kind === "hourglass" ? element.textContent : element.textContent?.trim() ?? "";
+       if (!rect || !rect.width || !rect.height || ((kind === "text" || kind === "clock") && !text)) continue;
+       const style = getComputedStyle(element);
+       const styleConfig = options.appearance.widgets[group]
+diff --git b/src/renderer/raster.ts a/src/renderer/raster.ts
+index be01a52..93752a8 100644
+--- b/src/renderer/raster.ts
++++ a/src/renderer/raster.ts
+@@ -11,7 +11,7 @@ export interface DotMask {
+   offsetX: number;
+   offsetY: number;
+ }
+-export type Kind = "text" | "clock" | "icon" | "progress" | "divider";
++export type Kind = "text" | "clock" | "hourglass" | "icon" | "progress" | "divider";
+ const SUPERSAMPLE = 3;
+
+ export function createRasterizer() {
+@@ -27,7 +27,7 @@ export function createRasterizer() {
+     const fontSize = parseFloat(style.fontSize);
+     const naturalPitch = led.dotSize + led.gap;
+     const textPitch = fontSize / (style.direction === "rtl" || /\p{Script=Arabic}/u.test(text) ? 14 : 11);
+-    const pitch = kind === "text" || kind === "clock"
++    const pitch = kind === "text" || kind === "clock" || kind === "hourglass"
+       ? Math.min(naturalPitch, textPitch) : naturalPitch;
+     const bitmap = kind === "clock" && led.face !== "font" ? clockBitmap(text, led.face) : null;
+     if (bitmap) {
+@@ -80,12 +80,16 @@ export function createRasterizer() {
+       ctx.fillStyle = "white";
+       ctx.font = [style.fontStyle, style.fontWeight, style.fontSize, style.fontFamily].join(" ");
+       ctx.direction = style.direction === "rtl" ? "rtl" : "ltr";
+-      ctx.textAlign = "center";
++      ctx.textAlign = kind === "hourglass" ? "left" : "center";
+       ctx.textBaseline = "alphabetic";
+       if ("letterSpacing" in ctx) ctx.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
+-      const metrics = ctx.measureText(text);
+-      const baseline = (height + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
+-      ctx.fillText(text, width / 2, baseline || height * 0.8, width);
++      const lines = kind === "hourglass" ? text.split("\n") : [text];
++      const lineHeight = kind === "hourglass" ? height / lines.length : height;
++      lines.forEach((line, row) => {
++        const metrics = ctx.measureText(line);
++        const baseline = (lineHeight + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
++        ctx.fillText(line, kind === "hourglass" ? 0 : width / 2, row * lineHeight + (baseline || lineHeight * 0.8), width);
++      });
+     }
+
+     const source = ctx.getImageData(0, 0, pixelsWide, pixelsHigh).data;
+diff --git b/studio.js a/studio.js
+index f8e1a9a..8b17b3b 100644
+--- b/studio.js
++++ a/studio.js
+@@ -15,11 +15,11 @@
+     const saved = JSON.parse(localStorage.getItem(storage) ?? localStorage.getItem("miqat.studio.v1")) || {};
+     for (const [key, choices] of Object.entries({
+       background: ["courtyard", "adaptive-local", "adaptive", "black"], font: ["mono", "sans", "serif"],
+-      leftLanguage: ["en", "ar"], rightLanguage: ["en", "ar"],
++      leftDisplay: ["hourglass", "clock", "both"], leftLanguage: ["en", "ar"], rightLanguage: ["en", "ar"],
+     })) {
+       if (choices.includes(saved[key])) config[key] = saved[key];
+     }
+-    for (const key of ["accentColor", "textColor"])
++    for (const key of ["accentColor", "textColor", "emptyColor", "fullColor"])
+       if (typeof saved[key] === "string" && /^#[a-f0-9]{6}$/i.test(saved[key])) config[key] = saved[key];
+     if (Number.isFinite(saved.scale)) config.scale = Math.min(135, Math.max(75, saved.scale));
+     Object.assign(config, normalizeAppearance({ ...window.SALAH_CONFIG, ...saved }), normalizeEngineConfig({
+diff --git b/tests/appearance.test.mjs a/tests/appearance.test.mjs
+index 35e786a..9e668da 100644
+--- b/tests/appearance.test.mjs
++++ a/tests/appearance.test.mjs
+@@ -6,14 +6,14 @@ test("Renderer settings use safe defaults for older saved configurations", () =>
+   const { appearance, layout, performance } = engine.normalizeAppearance({ version: 2 });
+   assert.equal(appearance.mode, "dot");
+   assert.equal(appearance.preset, "pastel");
+-  assert.deepEqual(appearance.ledWidgets, ["clock"]);
++  assert.deepEqual(appearance.ledWidgets, ["clock", "hourglass"]);
+   assert.equal(layout.template, "split");
+   assert.deepEqual(performance, { fps: 30, lowPower: false });
+ });
+
+ test("LED selections retain deliberate empty lists and filter duplicate or unknown elements", () => {
+   const selected = engine.normalizeAppearance({
+-    appearance: { mode: "vector", ledWidgets: ["reminder", "clock", "clock", "hourglass", "invalid"] },
++    appearance: { mode: "vector", ledWidgets: ["reminder", "clock", "clock", "invalid"] },
+   });
+   assert.deepEqual(selected.appearance.ledWidgets, ["clock", "reminder"]);
+   assert.deepEqual(engine.normalizeAppearance({ appearance: { ledWidgets: [] } }).appearance.ledWidgets, []);
+diff --git b/wallpaper.css a/wallpaper.css
+index d732d80..1dae3a6 100644
+--- b/wallpaper.css
++++ a/wallpaper.css
+@@ -6,6 +6,7 @@
+ .wallpaper {
+   --ink: #f4f6ef;
+   --accent: #bde3ba;
++  --sand: #a3dca2;
+   --scale: 1;
+   --wall-font: "Miqat Mono", ui-monospace, "DejaVu Sans Mono", Consolas, monospace;
+   --wall-arabic: "Miqat Naskh", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+@@ -82,6 +83,68 @@
+   font-size: 0.22em;
+   letter-spacing: 0.06em;
+ }
++.wallpaper[data-left-display="both"] .wall-clock {
++  font-size: calc(min(5.7cqw, 15cqh, 106px) * var(--scale));
++}
++.wallpaper[data-left-display="both"] .hour-unit pre {
++  font-size: calc(clamp(6px, min(0.68cqw, 1.55cqh), 16px) * var(--scale));
++}
++.hour-unit {
++  text-align: center;
++  color: var(--sand);
++  justify-self: center;
++  display: grid;
++  justify-items: center;
++  font-size: calc(clamp(12px, 1.05cqw, 19px) * var(--scale));
++  transition: color 1s linear;
++}
++.hour-unit pre {
++  font-family: "Miqat Mono", "DejaVu Sans Mono", ui-monospace, Consolas, monospace;
++  font-size: calc(clamp(7px, 0.91cqw, 19px) * var(--scale));
++  font-weight: 500;
++  font-variant-ligatures: none;
++  text-align: left;
++  line-height: 0.92;
++  margin: 0;
++  white-space: pre;
++  letter-spacing: 0;
++  text-shadow: 0 0 10px color-mix(in srgb, var(--sand) 20%, transparent);
++}
++.hour-unit .frame {
++  color: color-mix(in srgb, var(--sand) 82%, white);
++}
++.hour-unit .sand-grain {
++  color: var(--sand);
++}
++.hour-unit .glass {
++  color: color-mix(in srgb, var(--sand) 76%, transparent);
++}
++.remain {
++  margin-top: 1.1em;
++  font-size: 1em;
++  letter-spacing: 0.045em;
++}
++.remain b {
++  font-weight: 650;
++}
++.remain span {
++  color: var(--ink);
++  opacity: 0.85;
++}
++.meter {
++  display: block;
++  width: 7.8em;
++  height: 3px;
++  background: color-mix(in srgb, var(--ink) 18%, transparent);
++  margin-top: 0.72em;
++  overflow: hidden;
++}
++.meter i {
++  display: block;
++  height: 100%;
++  background: var(--sand);
++  transition: width 1s linear;
++}
+ .prayer-list {
+   width: 100%;
+   display: grid;
+@@ -227,6 +290,9 @@ body.wall-only {
+   .prayer-list {
+     font-size: min(calc(13px * var(--scale)), 4.05cqh);
+   }
++  .hour-unit pre {
++    font-size: calc(clamp(6px, 1.38cqw, 9px) * var(--scale));
++  }
+   .wall-meta {
+     left: 4%;
+     right: 4%;
+@@ -245,6 +311,10 @@ body.wall-only {
+   .wallpaper:fullscreen .wall-stage {
+     inset: 8% 10%;
+   }
++  .wall-only .hour-unit pre,
++  .wallpaper:fullscreen .hour-unit pre {
++    font-size: calc(min(1cqw, 1.7vh) * var(--scale));
++  }
+   .wall-only .prayer-list,
+   .wallpaper:fullscreen .prayer-list {
+     font-size: min(calc(1.6cqw * var(--scale)), 4.05cqh);
+@@ -260,6 +330,11 @@ body.wall-only {
+ .future-group {
+   align-self: start;
+ }
++@media (min-width: 651px) {
++  .wallpaper:not(:fullscreen):not(.expanded):not([data-left-display="both"]) .hour-unit pre {
++    font-size: calc(clamp(7px, 0.8cqw, 16px) * var(--scale));
++  }
++}
+ .wall-meta > span:first-child {
+   min-width: 0;
+ }
+@@ -405,6 +480,13 @@ body.wall-only {
+   }
+ }
+
++@media (prefers-reduced-motion: reduce) {
++  .hour-unit,
++  .meter i {
++    transition: none;
++  }
++}
++
+ .wall-led {
+   position: absolute;
+   z-index: 1;
+@@ -487,7 +569,8 @@ body.wall-only {
+   }
+ }
+
+-.wallpaper[data-render-mode="dot"] [data-led-active]:is([data-led="text"], [data-led="clock"]) {
++.wallpaper[data-render-mode="dot"] [data-led-active]:is([data-led="text"], [data-led="clock"], [data-led="hourglass"]),
++.wallpaper[data-render-mode="dot"] [data-led-active][data-led="hourglass"] span {
+   color: transparent;
+   text-shadow: none;
+ }
+@@ -557,6 +640,14 @@ body.wall-only {
+   font-size: min(8cqw, 11cqh, 100px);
+ }
+
++.wallpaper[data-layout="centered"] .hour-unit pre {
++  font-size: clamp(4px, 0.94cqh, 9px);
++}
++
++.wallpaper[data-layout="centered"] .remain {
++  margin-block-start: 0.45em;
++}
++
+ .wallpaper[data-layout="minimal"] .wall-stage {
+   grid-template-columns: minmax(0, 1fr);
+ }
+@@ -576,6 +667,7 @@ body.wall-only {
+
+ .wall-context:lang(ar),
+ .wall-details:lang(ar),
++.remain:lang(ar),
+ .wallpaper[data-led-clock] .wall-clock:lang(ar) {
+   font-family: var(--wall-arabic);
+ }
+@@ -584,19 +676,39 @@ body.wall-only {
+   .wallpaper[data-layout="centered"] .wall-stage {
+     inset-block: 14% 14%;
+   }
++
++  .wallpaper[data-layout="centered"][data-left-display="both"] .hour-unit {
++    display: none;
++  }
+ }
+
+ @container (max-height: 390px) {
++  .wallpaper[data-left-display="both"] .wall-left {
++    gap: min(1.45cqh, 9px);
++  }
++
++  .wallpaper[data-left-display="both"] .hour-unit pre {
++    font-size: calc(clamp(4px, 1.42cqh, 7px) * var(--scale));
++  }
++
+   .prayer-list {
+     padding-block-start: min(3cqh, 12px);
+   }
+ }
+
++.wallpaper[data-reminder-visible][data-left-display="both"] .hour-unit pre {
++  font-size: calc(clamp(4px, 1.21cqh, 16px) * var(--scale));
++}
++
+ .wall-reminder {
+   inline-size: min(100%, 26rem);
+   font-family: "Miqat Sans", Arial, sans-serif;
+ }
+
++.wallpaper[data-left-display="hourglass"]:not([data-layout="minimal"]) .wall-reminder {
++  order: 1;
++}
++
+ .wall-reminder:lang(ar),
+ .reminder-dialog:lang(ar),
+ .reminder-arabic {
+@@ -739,3 +851,9 @@ body.wall-only {
+ .reminder-dialog-footer {
+   margin-block-start: 1rem;
+ }
++
++@container (max-width: 500px) {
++  .wallpaper[data-reminder-visible][data-left-display="both"] .hour-unit pre {
++    font-size: calc(clamp(4px, 1.05cqh, 11px) * var(--scale));
++  }
++}
+diff --git b/wallpaper.js a/wallpaper.js
+index 135315a..2840ec3 100644
+--- b/wallpaper.js
++++ a/wallpaper.js
+@@ -39,6 +39,54 @@
+   };
+   const localeFor = (language) => (language === "ar" ? "ar" : "en-GB");
+   const numeralsFor = (language, setting) => setting === "auto" ? (language === "ar" ? "arab" : "latn") : setting;
++  function interpolate(a, b, p) {
++    const channel = (value, i) => parseInt(value.slice(i, i + 2), 16);
++    return (
++      "rgb(" +
++      [1, 3, 5].map((i) => Math.round(channel(a, i) * (1 - p) + channel(b, i) * p)).join(",") +
++      ")"
++    );
++  }
++  // Each row has a known capacity. Fill from the neck up and the base up.
++  const widths = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
++  const capacity = widths.reduce((total, w) => total + 2 * w - 1, 0);
++  function bulb(upper, amount, second) {
++    let available = Math.round(amount * capacity);
++    const rows = [];
++    for (let j = widths.length - 1; j >= 0; j--) {
++      const w = upper ? widths[j] : widths[widths.length - 1 - j];
++      const inner = 2 * w - 1,
++        filled = Math.min(inner, available);
++      available -= filled;
++      const start = Math.floor((inner - filled) / 2);
++      let grains = "";
++      for (let x = 0; x < inner; x++) {
++        let glyph = " ";
++        if (x >= start && x < start + filled)
++          glyph = ".:+*"[(j * 7 + x * 3 + Math.floor(x / 3)) % 4];
++        else if (!upper && x === w - 1 && (j + second) % 4 === 0 && amount < 1) glyph = ":";
++        grains += glyph;
++      }
++      const margin = " ".repeat(widths[0] - w);
++      rows.unshift(
++        margin +
++          '<span class="glass">' +
++          (upper ? "\\" : "/") +
++          '</span><span class="sand-grain">' +
++          grains +
++          '</span><span class="glass">' +
++          (upper ? "/" : "\\") +
++          "</span>" +
++          margin,
++      );
++    }
++    return rows.join("\n");
++  }
++  function glass(p, sec) {
++    const cap = '<span class="frame">+' + "=".repeat(2 * widths[0] - 1) + "+</span>";
++    const neck = '<span class="glass">' + " ".repeat(widths[0] - 1) + "|:|</span>";
++    return [cap, bulb(true, p, sec), neck, bulb(false, 1 - p, sec), cap].join("\n");
++  }
+   function makeDotMatrix() {
+     const matrix = document.createElement("div");
+     matrix.className = "prayer-dots";
+@@ -66,7 +114,12 @@
+              <div class="wall-secondary" data-led-widget="countdown" hidden><span data-led="text"></span> <bdi data-led="text" dir="ltr"></bdi></div>
+              <div class="wall-window" data-led-widget="progress"><span data-led="text"></span> <progress max="1" value="0" data-led="progress" hidden></progress></div>
+            </div>
+-           <time class="wall-clock" data-led-widget="clock" dir="ltr"><span data-led="clock"></span><small data-led-widget="clockPeriod" data-led="text"></small></time>
++           <time class="wall-clock" data-led-widget="clock" dir="ltr" hidden><span data-led="clock"></span><small data-led-widget="clockPeriod" data-led="text"></small></time>
++           <div class="hour-unit" data-led-widget="hourglass">
++             <pre aria-hidden="true" dir="ltr" data-led="hourglass"></pre>
++             <div class="remain" data-led-widget="progress"><b data-led="text"></b> <span data-led="text"></span></div>
++             <div class="meter" aria-hidden="true" data-led-widget="progress" data-led="progress"><i></i></div>
++           </div>
+          </div>
+          <div class="prayer-list" data-led-widget="timeline" aria-label="Prayer timeline"></div>
+        </div>
+@@ -82,13 +135,16 @@
+     const card = MiqatEngine.mountReminderCard(root, node(".wall-clock"), onPin);
+     let reminderState = null;
+     const led = MiqatEngine.mountLedRenderer(root);
+-    let timer, inView = true;
++    const motion = matchMedia("(prefers-reduced-motion: reduce)");
++    let timer, inView = true, glassMarkup = "";
+     let config, schedule, events = [], listKey = "", detailsKey = "", scheduleDay = null;
+-    let timeFmt, clockFmt, countdownNumber, dayFmt;
++    let timeFmt, clockFmt, countdownNumber, percentFmt, dayFmt;
+     let status = "";
+     const rows = node(".prayer-list"),
+       art = node(".wall-art"),
++      hour = node(".hour-unit pre"),
+       clock = node(".wall-clock"),
++      hourUnit = node(".hour-unit"),
+       calendar = node(".wall-calendar"),
+       details = node(".wall-details"),
+       languageNodes = [node(".wall-context"), calendar, details];
+@@ -275,16 +331,33 @@
+         }
+         listKey = key;
+       }
++      const seconds = Math.max(0, Math.ceil((next.time - now) / 1000));
++      const frac = Math.max(0, Math.min(1, (next.time - now) / (next.time - previous.time)));
+       setText(node(".countdown bdi"), countdown(next.time, now));
+-      const parts = clockFmt.formatToParts(now);
+-      const period = parts.find((part) => part.type === "dayPeriod")?.value ?? "";
+-      setText(clock.firstElementChild, parts
+-        .filter(({ type }) => type === "hour" || type === "minute")
+-        .map(({ value }) => value)
+-        .join(":"));
+-      setText(clock.lastElementChild, period);
+-      clock.lastElementChild.hidden = !period;
+-      clock.dateTime = new Date(now).toISOString();
++      if (!clock.hidden) {
++        const parts = clockFmt.formatToParts(now);
++        const period = parts.find((part) => part.type === "dayPeriod")?.value ?? "";
++        setText(clock.firstElementChild, parts
++          .filter(({ type }) => type === "hour" || type === "minute")
++          .map(({ value }) => value)
++          .join(":"));
++        setText(clock.lastElementChild, period);
++        clock.lastElementChild.hidden = !period;
++        clock.dateTime = new Date(now).toISOString();
++      }
++      if (!hourUnit.hidden) {
++        const ledHourglass = config.appearance.mode === "dot" && config.appearance.ledWidgets.includes("hourglass");
++        const still = motion.matches || config.performance.lowPower || ledHourglass;
++        const markup = glass(frac, still ? 0 : seconds);
++        if (markup !== glassMarkup) {
++          glassMarkup = markup;
++          hour.innerHTML = markup;
++        }
++        setText(node(".remain b"), percentFmt.format(frac));
++        node(".meter i").style.width = frac * 100 + "%";
++        node(".meter").dataset.ledValue = frac;
++        root.style.setProperty("--sand", interpolate(config.emptyColor, config.fullColor, frac));
++      }
+       const currentPhase = schedule.timeline.reduce((phase, event) =>
+         event.time <= now && event.name !== "Midnight" ? event.name : phase, undefined);
+       SalahLandscape.mount(art, currentPhase, config.background);
+@@ -300,7 +373,8 @@
+       const engineChanged = !previous || Object.keys(engine).some(key =>
+         JSON.stringify(previous[key]) !== JSON.stringify(config[key]));
+       const viewChanged = !previous || previous.layout.template !== config.layout.template ||
+-        ["background", "leftLanguage", "rightLanguage", "textColor", "accentColor", "scale", "font"].some(key => previous[key] !== config[key]);
++        ["background", "leftLanguage", "rightLanguage", "textColor", "accentColor", "fullColor", "emptyColor",
++          "scale", "font", "leftDisplay"].some(key => previous[key] !== config[key]);
+       if (!engineChanged && !viewChanged && previous.appearance.mode === config.appearance.mode) {
+         const remindersChanged = JSON.stringify(previous.reminders) !== JSON.stringify(reminders);
+         if (remindersChanged || previous.performance.lowPower !== config.performance.lowPower) {
+@@ -335,8 +409,16 @@
+         numberingSystem: rightNumerals, minimumIntegerDigits: 2,
+         useGrouping: false,
+       });
+-      rows.hidden = config.layout.template === "minimal";
++      percentFmt = new Intl.NumberFormat(leftLocale, { style: "percent", numberingSystem: leftNumerals });
++      const minimal = config.layout.template === "minimal";
++      clock.hidden = !minimal && config.leftDisplay !== "clock" && config.leftDisplay !== "both";
++      hourUnit.hidden = minimal || config.leftDisplay === "clock";
++      rows.hidden = minimal;
++      root.dataset.leftDisplay = config.leftDisplay || "hourglass";
+       clock.lang = leftArabic ? "ar" : "en";
++      node(".remain").lang = clock.lang;
++      node(".remain").dir = leftArabic ? "rtl" : "ltr";
++      node(".remain span").textContent = leftArabic ? "متبقٍّ" : "remaining";
+       rows.lang = rightArabic ? "ar" : "en";
+       rows.dir = rightArabic ? "rtl" : "ltr";
+       rows.setAttribute("aria-label", rightArabic ? "مواقيت الصلاة" : "Prayer timeline");

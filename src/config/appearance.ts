@@ -1,7 +1,6 @@
 export const LED_WIDGETS = {
   clock: "Clock",
   clockPeriod: "Clock AM/PM",
-  hourglass: "Hourglass",
   timeline: "Prayer timeline",
   countdown: "Countdowns",
   progress: "Prayer progress",
@@ -101,7 +100,7 @@ export function normalizeAppearance(value: unknown): AppearanceConfig {
       ? appearance.preset as Preset : "pastel";
   const widgets = record(appearance.widgets);
   const widgetNames = Object.keys(LED_WIDGETS) as LedWidget[];
-  const selected = Array.isArray(appearance.ledWidgets) ? appearance.ledWidgets : ["clock", "hourglass"];
+  const selected = Array.isArray(appearance.ledWidgets) ? appearance.ledWidgets : ["clock"];
   const fps = performance.fps;
   return {
     appearance: {

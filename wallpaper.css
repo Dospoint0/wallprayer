@@ -6,7 +6,6 @@
 .wallpaper {
   --ink: #f4f6ef;
   --accent: #bde3ba;
-  --sand: #a3dca2;
   --scale: 1;
   --wall-font: "Miqat Mono", ui-monospace, "DejaVu Sans Mono", Consolas, monospace;
   --wall-arabic: "Miqat Naskh", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
@@ -82,68 +81,6 @@
   color: var(--accent);
   font-size: 0.22em;
   letter-spacing: 0.06em;
-}
-.wallpaper[data-left-display="both"] .wall-clock {
-  font-size: calc(min(5.7cqw, 15cqh, 106px) * var(--scale));
-}
-.wallpaper[data-left-display="both"] .hour-unit pre {
-  font-size: calc(clamp(6px, min(0.68cqw, 1.55cqh), 16px) * var(--scale));
-}
-.hour-unit {
-  text-align: center;
-  color: var(--sand);
-  justify-self: center;
-  display: grid;
-  justify-items: center;
-  font-size: calc(clamp(12px, 1.05cqw, 19px) * var(--scale));
-  transition: color 1s linear;
-}
-.hour-unit pre {
-  font-family: "Miqat Mono", "DejaVu Sans Mono", ui-monospace, Consolas, monospace;
-  font-size: calc(clamp(7px, 0.91cqw, 19px) * var(--scale));
-  font-weight: 500;
-  font-variant-ligatures: none;
-  text-align: left;
-  line-height: 0.92;
-  margin: 0;
-  white-space: pre;
-  letter-spacing: 0;
-  text-shadow: 0 0 10px color-mix(in srgb, var(--sand) 20%, transparent);
-}
-.hour-unit .frame {
-  color: color-mix(in srgb, var(--sand) 82%, white);
-}
-.hour-unit .sand-grain {
-  color: var(--sand);
-}
-.hour-unit .glass {
-  color: color-mix(in srgb, var(--sand) 76%, transparent);
-}
-.remain {
-  margin-top: 1.1em;
-  font-size: 1em;
-  letter-spacing: 0.045em;
-}
-.remain b {
-  font-weight: 650;
-}
-.remain span {
-  color: var(--ink);
-  opacity: 0.85;
-}
-.meter {
-  display: block;
-  width: 7.8em;
-  height: 3px;
-  background: color-mix(in srgb, var(--ink) 18%, transparent);
-  margin-top: 0.72em;
-  overflow: hidden;
-}
-.meter i {
-  display: block;
-  height: 100%;
-  background: var(--sand);
-  transition: width 1s linear;
 }
 .prayer-list {
   width: 100%;
@@ -290,9 +227,6 @@ body.wall-only {
   .prayer-list {
     font-size: min(calc(13px * var(--scale)), 4.05cqh);
   }
-  .hour-unit pre {
-    font-size: calc(clamp(6px, 1.38cqw, 9px) * var(--scale));
-  }
   .wall-meta {
     left: 4%;
     right: 4%;
@@ -311,10 +245,6 @@ body.wall-only {
   .wallpaper:fullscreen .wall-stage {
     inset: 8% 10%;
   }
-  .wall-only .hour-unit pre,
-  .wallpaper:fullscreen .hour-unit pre {
-    font-size: calc(min(1cqw, 1.7vh) * var(--scale));
-  }
   .wall-only .prayer-list,
   .wallpaper:fullscreen .prayer-list {
     font-size: min(calc(1.6cqw * var(--scale)), 4.05cqh);
@@ -329,11 +259,6 @@ body.wall-only {
 }
 .future-group {
   align-self: start;
-}
-@media (min-width: 651px) {
-  .wallpaper:not(:fullscreen):not(.expanded):not([data-left-display="both"]) .hour-unit pre {
-    font-size: calc(clamp(7px, 0.8cqw, 16px) * var(--scale));
-  }
 }
 .wall-meta > span:first-child {
   min-width: 0;
@@ -480,13 +405,6 @@ body.wall-only {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hour-unit,
-  .meter i {
-    transition: none;
-  }
-}
-
 .wall-led {
   position: absolute;
   z-index: 1;
@@ -569,8 +487,7 @@ body.wall-only {
   }
 }
 
-.wallpaper[data-render-mode="dot"] [data-led-active]:is([data-led="text"], [data-led="clock"], [data-led="hourglass"]),
-.wallpaper[data-render-mode="dot"] [data-led-active][data-led="hourglass"] span {
+.wallpaper[data-render-mode="dot"] [data-led-active]:is([data-led="text"], [data-led="clock"]) {
   color: transparent;
   text-shadow: none;
 }
@@ -640,14 +557,6 @@ body.wall-only {
   font-size: min(8cqw, 11cqh, 100px);
 }
 
-.wallpaper[data-layout="centered"] .hour-unit pre {
-  font-size: clamp(4px, 0.94cqh, 9px);
-}
-
-.wallpaper[data-layout="centered"] .remain {
-  margin-block-start: 0.45em;
-}
-
 .wallpaper[data-layout="minimal"] .wall-stage {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -667,7 +576,6 @@ body.wall-only {
 
 .wall-context:lang(ar),
 .wall-details:lang(ar),
-.remain:lang(ar),
 .wallpaper[data-led-clock] .wall-clock:lang(ar) {
   font-family: var(--wall-arabic);
 }
@@ -676,37 +584,17 @@ body.wall-only {
   .wallpaper[data-layout="centered"] .wall-stage {
     inset-block: 14% 14%;
   }
-
-  .wallpaper[data-layout="centered"][data-left-display="both"] .hour-unit {
-    display: none;
-  }
 }
 
 @container (max-height: 390px) {
-  .wallpaper[data-left-display="both"] .wall-left {
-    gap: min(1.45cqh, 9px);
-  }
-
-  .wallpaper[data-left-display="both"] .hour-unit pre {
-    font-size: calc(clamp(4px, 1.42cqh, 7px) * var(--scale));
-  }
-
   .prayer-list {
     padding-block-start: min(3cqh, 12px);
   }
 }
 
-.wallpaper[data-reminder-visible][data-left-display="both"] .hour-unit pre {
-  font-size: calc(clamp(4px, 1.21cqh, 16px) * var(--scale));
-}
-
 .wall-reminder {
   inline-size: min(100%, 26rem);
   font-family: "Miqat Sans", Arial, sans-serif;
-}
-
-.wallpaper[data-left-display="hourglass"]:not([data-layout="minimal"]) .wall-reminder {
-  order: 1;
 }
 
 .wall-reminder:lang(ar),
@@ -850,10 +738,4 @@ body.wall-only {
 
 .reminder-dialog-footer {
   margin-block-start: 1rem;
-}
-
-@container (max-width: 500px) {
-  .wallpaper[data-reminder-visible][data-left-display="both"] .hour-unit pre {
-    font-size: calc(clamp(4px, 1.05cqh, 11px) * var(--scale));
-  }
 }
