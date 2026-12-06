@@ -1,55 +1,59 @@
 (() => {
   const $ = (selector) => document.querySelector(selector);
-  const defaults = structuredClone(window.SALAH_CONFIG),
-    storage = "miqat.studio.v1";
-  let config = structuredClone(defaults);
-  const numeric = new Set(["latitude", "longitude", "method", "school", "scale"]);
-  const validZone = (value) => {
-    try {
-      new Intl.DateTimeFormat("en", { timeZone: value });
-      return !!value;
-    } catch {
-      return false;
-    }
+  const {
+    CITIES, PRAYERS, LAYOUTS, LED_FIELDS, LED_PRESETS, LED_WIDGETS,
+    normalizeEngineConfig, normalizeAppearance, normalizeReminderSettings, validZone,
+  } = MiqatEngine;
+  const storage = "miqat.studio.v2";
+  const defaults = {
+    ...window.SALAH_CONFIG, ...normalizeEngineConfig(window.SALAH_CONFIG), ...normalizeAppearance(window.SALAH_CONFIG),
+    reminders: normalizeReminderSettings(window.SALAH_CONFIG),
   };
-  // Only accept persisted values that belong to this version of the editor.
+  let config = structuredClone(defaults);
+  const numeric = new Set(["latitude", "longitude", "school", "scale", "duhaOffset", "imsakOffset", "hijriCorrection"]);
   try {
-    const saved = JSON.parse(localStorage.getItem(storage)) || {};
-    for (const [key, value] of Object.entries(defaults)) {
-      if (key === "adjustments") {
-        for (const name of Object.keys(value))
-          if (
-            Number.isInteger(saved.adjustments?.[name]) &&
-            Math.abs(saved.adjustments[name]) <= 60
-          )
-            config.adjustments[name] = saved.adjustments[name];
-      } else if (typeof saved[key] === typeof value) config[key] = saved[key];
+    const saved = JSON.parse(localStorage.getItem(storage) ?? localStorage.getItem("miqat.studio.v1")) || {};
+    for (const [key, choices] of Object.entries({
+      background: ["courtyard", "adaptive-local", "adaptive", "black"], font: ["mono", "sans", "serif"],
+      leftDisplay: ["hourglass", "clock", "both"], leftLanguage: ["en", "ar"], rightLanguage: ["en", "ar"],
+    })) {
+      if (choices.includes(saved[key])) config[key] = saved[key];
     }
-    if (!validZone(config.timezone)) config.timezone = defaults.timezone;
-    for (const [key, max] of [
-      ["latitude", 90],
-      ["longitude", 180],
-    ])
-      if (Math.abs(config[key]) > max) config[key] = defaults[key];
     for (const key of ["accentColor", "textColor", "emptyColor", "fullColor"])
-      if (!/^#[a-f0-9]{6}$/i.test(config[key])) config[key] = defaults[key];
-    config.scale = Math.min(135, Math.max(75, config.scale));
+      if (typeof saved[key] === "string" && /^#[a-f0-9]{6}$/i.test(saved[key])) config[key] = saved[key];
+    if (Number.isFinite(saved.scale)) config.scale = Math.min(135, Math.max(75, saved.scale));
+    Object.assign(config, normalizeAppearance({ ...window.SALAH_CONFIG, ...saved }), normalizeEngineConfig({
+      ...window.SALAH_CONFIG, ...saved,
+      locationMode: saved.locationMode ?? (typeof saved.autoLocation === "boolean" ? undefined : defaults.locationMode),
+    }));
+    config.reminders = normalizeReminderSettings({ ...window.SALAH_CONFIG, ...saved });
   } catch {}
   fillSalahIcons(document);
-  for (const name of Object.keys(defaults.adjustments)) {
-    const label = document.createElement("label");
-    label.className = "field";
-    label.textContent = name;
-    const input = document.createElement("input");
-    input.type = "number";
-    input.min = -60;
-    input.max = 60;
-    input.step = 1;
-    input.required = true;
-    input.dataset.offset = name;
-    label.append(input);
-    $("#offsets").append(label);
+  const citySearch = $("#city-search");
+  for (const city of CITIES) {
+    for (const [value, label] of [[city.label, city.arabic], [city.arabic, city.label]]) {
+      const option = new Option(label, value);
+      $("#city-options").append(option);
+    }
   }
+  function addOffsets(names, selector, key, min, max, required) {
+    for (const name of names) {
+      const label = document.createElement("label");
+      label.className = "field";
+      label.textContent = name;
+      const input = document.createElement("input");
+      input.type = "number";
+      input.min = min;
+      input.max = max;
+      input.step = 1;
+      input.required = required;
+      input.dataset[key] = name;
+      label.append(input);
+      $(selector).append(label);
+    }
+  }
+  addOffsets(Object.keys(defaults.adjustments), "#offsets", "offset", -60, 60, true);
+  addOffsets(PRAYERS, "#iqamah-offsets", "iqamah", 0, 180, false);
   for (const zone of (
     Intl.supportedValuesOf?.("timeZone") || [
       "Asia/Riyadh",
@@ -62,24 +66,176 @@
     opt.value = zone;
     $("#zones").append(opt);
   }
-  const fields = [...document.querySelectorAll("[data-field],[data-offset]")];
+  const renderMode = $("#render-mode");
+  const preset = $("#led-preset");
+  const layout = $("#wall-layout");
+  const arabicFont = $("#wall-arabic-font");
+  const widget = $("#led-widget");
+  const resetOverride = $("#led-reset");
+  const fps = $("#wall-fps");
+  const lowPower = $("#wall-low-power");
+  const bezel = $("#led-bezel");
+  const scanlines = $("#led-scanlines");
+  const ledChecklist = $("#led-elements");
+  for (const [name, theme] of Object.entries(LED_PRESETS)) preset.add(new Option(theme.label, name));
+  preset.add(new Option("Custom", "custom"));
+  for (const [name, label] of Object.entries(LAYOUTS)) layout.add(new Option(label, name));
+  const ledElements = Object.entries(LED_WIDGETS).map(([name, caption]) => {
+    widget.add(new Option(caption, name));
+    const label = document.createElement("label");
+    label.className = "check-label";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = name;
+    label.append(input, caption);
+    ledChecklist.append(label);
+    return input;
+  });
+  ledChecklist.onchange = () => {
+    config.appearance.ledWidgets = ledElements.filter(input => input.checked).map(input => input.value);
+    save();
+  };
+
+  const ledFields = Object.entries(LED_FIELDS).map(([key, field]) => {
+    const label = document.createElement("label");
+    label.className = field.type === "checkbox" ? "check-label" : "field";
+    const input = document.createElement(field.type === "select" ? "select" : "input");
+    let output;
+    if (field.type === "select") {
+      for (const option of field.options) input.add(new Option(option, option));
+    } else {
+      input.type = field.type === "number" ? "range" : field.type;
+      if (field.type === "number") {
+        label.classList.add("range-field");
+        input.min = field.min;
+        input.max = field.max;
+        input.step = field.step;
+        const title = document.createElement("span");
+        title.textContent = field.label + " ";
+        output = document.createElement("output");
+        title.append(output);
+        label.append(title);
+      }
+    }
+    if (!output) label.append(field.label);
+    if (field.type === "checkbox") label.prepend(input);
+    else label.append(input);
+    $("#led-fields").append(label);
+    const event = input.type === "range" || input.type === "color" ? "input" : "change";
+    input.addEventListener(event, () => {
+      const value = input.type === "checkbox" ? input.checked : input.type === "range" ? input.valueAsNumber : input.value;
+      if (widget.value) {
+        config.appearance.widgets[widget.value] ??= {};
+        config.appearance.widgets[widget.value][key] = value;
+      } else {
+        config.appearance.led[key] = value;
+        config.appearance.preset = "custom";
+      }
+      syncLed();
+      save();
+    });
+    return { key, input, label, output };
+  });
+  function syncLed() {
+    renderMode.value = config.appearance.mode;
+    ledChecklist.disabled = renderMode.value === "vector";
+    for (const input of ledElements) input.checked = config.appearance.ledWidgets.includes(input.value);
+    preset.value = config.appearance.preset;
+    layout.value = config.layout.template;
+    arabicFont.value = config.appearance.arabicFont;
+    fps.value = config.performance.fps;
+    $("#fps-output").value = config.performance.fps + " fps";
+    lowPower.checked = config.performance.lowPower;
+    bezel.checked = config.appearance.bezel;
+    scanlines.checked = config.appearance.scanlines;
+    const override = config.appearance.widgets[widget.value];
+    resetOverride.disabled = !override || !Object.keys(override).length;
+    for (const { key, input, label, output } of ledFields) {
+      const value = override?.[key] ?? config.appearance.led[key];
+      label.hidden = !!widget.value && widget.value !== "clock" && ["transition", "face", "flicker"].includes(key);
+      if (input.type === "checkbox") input.checked = value;
+      else input.value = value;
+      if (output) output.value = value;
+    }
+  }
+  widget.onchange = syncLed;
+  resetOverride.onclick = () => {
+    delete config.appearance.widgets[widget.value];
+    syncLed();
+    save();
+  };
+  preset.onchange = () => {
+    if (preset.value !== "custom") config.appearance.led = {};
+    config.appearance.preset = preset.value;
+    Object.assign(config, normalizeAppearance(config));
+    syncLed();
+    save();
+  };
+  for (const [input, target, key] of [
+    [renderMode, "appearance", "mode"], [layout, "layout", "template"],
+    [arabicFont, "appearance", "arabicFont"],
+    [bezel, "appearance", "bezel"], [scanlines, "appearance", "scanlines"],
+    [fps, "performance", "fps"], [lowPower, "performance", "lowPower"],
+  ]) {
+    input.addEventListener(input.type === "range" ? "input" : "change", () => {
+      config[target][key] = input.type === "checkbox" ? input.checked : input.type === "range" ? input.valueAsNumber : input.value;
+      syncLed();
+      save();
+    });
+  }
+  const reminderEnabled = $("#show-reminders");
+  const reminderInterval = $("#reminder-interval");
+  const reminderLanguage = $("#reminder-language");
+  const reminderUnpin = $("#reminder-unpin");
+  function syncReminders() {
+    reminderEnabled.checked = config.reminders.enabled;
+    reminderInterval.value = config.reminders.intervalMinutes;
+    reminderLanguage.value = config.reminders.language;
+    reminderUnpin.hidden = !config.reminders.pinnedId;
+  }
+  for (const [input, key] of [
+    [reminderEnabled, "enabled"], [reminderInterval, "intervalMinutes"], [reminderLanguage, "language"],
+  ]) {
+    input.addEventListener("change", () => {
+      if (!input.reportValidity()) return;
+      config.reminders[key] = input.type === "checkbox" ? input.checked
+        : input.type === "number" ? input.valueAsNumber : input.value;
+      save();
+    });
+  }
+  function pinReminder(id) {
+    config.reminders.pinnedId = id;
+    syncReminders();
+    save();
+  }
+  reminderUnpin.onclick = () => pinReminder(null);
+
+  const fields = [...document.querySelectorAll("[data-field],[data-offset],[data-iqamah]")];
   function sync() {
     for (const el of fields) {
       const value = el.dataset.offset
         ? config.adjustments[el.dataset.offset]
-        : config[el.dataset.field];
+        : el.dataset.iqamah ? config.iqamahOffsets[el.dataset.iqamah] : config[el.dataset.field];
       el.setCustomValidity("");
       if (el.type === "radio") el.checked = el.value === value;
       else if (el.type === "checkbox") el.checked = value;
-      else el.value = value;
+      else el.value = value ?? "";
     }
     $("#scale-output").value = config.scale + "%";
+    syncLed();
+    syncReminders();
+    $("#city-field").hidden = config.locationMode !== "city";
+    $("#retry-location").hidden = config.locationMode !== "device";
+    citySearch.value = CITIES.find(city => city.id === config.cityId)?.label ?? "";
+    $("#location-status").textContent = config.locationMode === "city" && !config.cityId
+      ? "Choose a city to apply its coordinates and time zone." : "Using saved coordinates.";
   }
   sync();
   const wallpaper = SalahWallpaper.mount(
     $("#preview"),
     config,
-    (source) => ($("#source-status").textContent = "Times from " + source),
+    (status) => ($("#source-status").textContent = status),
+    pinReminder,
   );
   let locationRequest = 0,
     toastTimer;
@@ -101,7 +257,7 @@
     $("#location-status").textContent = "Finding your location…";
     SalahWallpaper.locate(
       (position) => {
-        if (request !== locationRequest || !config.autoLocation) return;
+        if (request !== locationRequest || config.locationMode !== "device") return;
         Object.assign(config, position);
         sync();
         save();
@@ -109,13 +265,32 @@
       },
       (message) => {
         if (request !== locationRequest) return;
-        config.autoLocation = false;
-        sync();
-        save();
         $("#location-status").textContent = message;
       },
     );
   }
+  function chooseCity(allowPartial) {
+    const query = citySearch.value.trim().toLowerCase();
+    const exact = CITIES.find(city => city.label.toLowerCase() === query || city.arabic === query);
+    const matches = query && allowPartial
+      ? CITIES.filter(city => city.label.toLowerCase().includes(query) || city.arabic.includes(query)) : [];
+    const city = exact ?? (matches.length === 1 ? matches[0] : null);
+    if (!city) {
+      $("#location-status").textContent = "Choose a city from the list. Using saved coordinates.";
+      return;
+    }
+    locationRequest++;
+    const { id, label, latitude, longitude, timezone } = city;
+    Object.assign(config, { locationMode: "city", cityId: id, location: label, latitude, longitude, timezone });
+    sync();
+    save();
+    $("#location-status").textContent = "Using bundled city coordinates and time zone.";
+  }
+  citySearch.addEventListener("change", () => chooseCity(false));
+  citySearch.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") chooseCity(true);
+  });
+  $("#retry-location").onclick = detect;
   for (const field of fields) {
     const key = field.dataset.field;
     const live = field.type === "range" || field.type === "color";
@@ -127,27 +302,29 @@
         field.setCustomValidity("Enter a location name.");
       if (!field.reportValidity()) return;
       if (field.dataset.offset) {
-        config.adjustments = { ...config.adjustments, [field.dataset.offset]: Number(field.value) };
+        config.adjustments[field.dataset.offset] = Number(field.value);
+      } else if (field.dataset.iqamah) {
+        config.iqamahOffsets[field.dataset.iqamah] = field.value === "" ? null : Number(field.value);
       } else if (field.type === "checkbox") config[key] = field.checked;
       else config[key] = numeric.has(key) ? Number(field.value) : field.value.trim();
-      if (key === "autoLocation") {
-        if (config.autoLocation) detect();
-        else {
-          locationRequest++;
-          $("#location-status").textContent = "Using saved coordinates.";
-        }
+
+      if (key === "locationMode") {
+        locationRequest++;
+        if (config.locationMode !== "city") config.cityId = "";
+        sync();
+        if (config.locationMode === "device") detect();
       } else if (["latitude", "longitude", "timezone", "location"].includes(key)) {
         locationRequest++;
-        config.autoLocation = false;
-        $('[data-field="autoLocation"]').checked = false;
-        $("#location-status").textContent = "Using saved coordinates.";
+        config.locationMode = "manual";
+        config.cityId = "";
+        sync();
       }
       $("#scale-output").value = config.scale + "%";
       save();
     });
     field.addEventListener("input", () => field.setCustomValidity(""));
   }
-  if (config.autoLocation) detect();
+  if (config.locationMode === "device") detect();
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   function activate(tab) {
     for (const el of tabs) {
@@ -187,11 +364,11 @@
     config = structuredClone(defaults);
     sync();
     save();
-    $("#location-status").textContent = "Use your device coordinates and time zone.";
+    if (config.locationMode === "device") detect();
     notify("Default configuration restored.");
   };
   function validEditor() {
-    const bad = fields.find((el) => !el.checkValidity());
+    const bad = [...fields, reminderInterval].find((el) => !el.checkValidity());
     if (!bad) return true;
     const panel = bad.closest("[role=tabpanel]");
     activate(document.getElementById(panel.getAttribute("aria-labelledby")));

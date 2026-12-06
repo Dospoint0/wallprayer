@@ -1,0 +1,601 @@
+[
+  {
+    "id": "fajr-sunnah",
+    "title": {
+      "en": "The two Sunnah rakʿahs of Fajr",
+      "ar": "رَكْعَتَا سُنَّةِ الفَجْرِ"
+    },
+    "arabic": "رَكْعَتَا الْفَجْرِ خَيْرٌ مِنَ الدُّنْيَا وَمَا فِيهَا",
+    "translation": {
+      "en": "The two rakʿahs of Fajr are better than the whole world and all it holds."
+    },
+    "source": {
+      "en": "Sahih Muslim 725a",
+      "ar": "صحيح مسلم ٧٢٥أ",
+      "url": "https://sunnah.com/muslim:725a"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "pre-fajr"
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "A reminder before the Fajr start. The source chapter identifies these as the Sunnah rakʿahs of Fajr.",
+      "ar": "تذكير قبل دخول وقت الفجر. وباب الحديث في ركعتَي سنة الفجر."
+    }
+  },
+  {
+    "id": "morning-evening-tasbih",
+    "title": {
+      "en": "Morning and evening tasbih",
+      "ar": "تَسْبِيحُ الصَّبَاحِ وَالمَسَاءِ"
+    },
+    "arabic": "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    "translation": {
+      "en": "Glory be to Allah, and praise belongs to Him."
+    },
+    "source": {
+      "en": "Sahih Muslim 2692",
+      "ar": "صحيح مسلم ٢٦٩٢",
+      "url": "https://sunnah.com/muslim:2692"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "morning"
+      },
+      {
+        "window": "evening"
+      }
+    ],
+    "repeatCount": 100,
+    "notes": {
+      "en": "The quoted remembrance is recited one hundred times in the morning and one hundred times in the evening.",
+      "ar": "ورد هذا الذكر مائة مرة حين يصبح المسلم ومائة مرة حين يمسي."
+    },
+    "transliteration": "Subḥān Allāhi wa-biḥamdih."
+  },
+  {
+    "id": "sitting-after-fajr",
+    "title": {
+      "en": "Sitting after Fajr",
+      "ar": "الجُلُوسُ بَعْدَ الفَجْرِ"
+    },
+    "arabic": "كَانَ إِذَا صَلَّى الْفَجْرَ جَلَسَ فِي مُصَلَّاهُ حَتَّى تَطْلُعَ الشَّمْسُ حَسَنًا",
+    "translation": {
+      "en": "When he had prayed Fajr, he would remain in his place of prayer until the sun had risen well."
+    },
+    "source": {
+      "en": "Sahih Muslim 670b",
+      "ar": "صحيح مسلم ٦٧٠ب",
+      "url": "https://sunnah.com/muslim:670b"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "morning"
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "Excerpt from Jabir ibn Samurah’s description of the Prophet’s practice.",
+      "ar": "مقتطف من وصف جابر بن سمرة لفعل النبي ﷺ."
+    }
+  },
+  {
+    "id": "duha-rakahs",
+    "title": {
+      "en": "Two rakʿahs of Duha",
+      "ar": "رَكْعَتَانِ مِنَ الضُّحَى"
+    },
+    "arabic": "وَيُجْزِئُ مِنْ ذَلِكَ رَكْعَتَانِ يَرْكَعُهُمَا مِنَ الضُّحَى",
+    "translation": {
+      "en": "Two rakʿahs prayed during Duha suffice for that."
+    },
+    "source": {
+      "en": "Sahih Muslim 720",
+      "ar": "صحيح مسلم ٧٢٠",
+      "url": "https://sunnah.com/muslim:720"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "duha"
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "Closing excerpt. “That” refers to the daily charity owed for the joints, described earlier in the narration.",
+      "ar": "خاتمة الحديث. والإشارة إلى الصدقة اليومية عن مفاصل الإنسان المذكورة في أوله."
+    }
+  },
+  {
+    "id": "guard-the-middle-prayer",
+    "title": {
+      "en": "Guard the middle prayer",
+      "ar": "المُحَافَظَةُ عَلَى الصَّلَاةِ الوُسْطَى"
+    },
+    "arabic": "حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ وَقُومُوا لِلَّهِ قَانِتِينَ",
+    "translation": {
+      "en": "Guard the prayers, including the middle prayer, and stand before Allah in devotion."
+    },
+    "source": {
+      "en": "Quran 2:238",
+      "ar": "القرآن ٢:٢٣٨",
+      "url": "https://quran.com/2/238"
+    },
+    "grading": {
+      "level": "quran"
+    },
+    "triggers": [
+      {
+        "window": "asr"
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "Al-Baqarah 2:238, displayed in standard Arabic spelling.",
+      "ar": "الآية ٢٣٨ من سورة البقرة، معروضة بالرسم الإملائي."
+    }
+  },
+  {
+    "id": "two-cool-prayers",
+    "title": {
+      "en": "Fajr and Asr",
+      "ar": "صَلَاتَا الفَجْرِ وَالعَصْرِ"
+    },
+    "arabic": "مَنْ صَلَّى الْبَرْدَيْنِ دَخَلَ الْجَنَّةَ",
+    "translation": {
+      "en": "Whoever prays the two cool-time prayers will enter Paradise."
+    },
+    "source": {
+      "en": "Sahih al-Bukhari 574",
+      "ar": "صحيح البخاري ٥٧٤",
+      "url": "https://sunnah.com/bukhari:574"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "morning"
+      },
+      {
+        "window": "asr"
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "The two prayers are Fajr and Asr.",
+      "ar": "المقصود بالبردين صلاة الفجر وصلاة العصر."
+    }
+  },
+  {
+    "id": "after-prayer-istighfar",
+    "title": {
+      "en": "Seek forgiveness after prayer",
+      "ar": "الاسْتِغْفَارُ بَعْدَ الصَّلَاةِ"
+    },
+    "arabic": "أَسْتَغْفِرُ اللَّهَ",
+    "translation": {
+      "en": "I ask Allah to forgive me."
+    },
+    "source": {
+      "en": "Sahih Muslim 591",
+      "ar": "صحيح مسلم ٥٩١",
+      "url": "https://sunnah.com/muslim:591"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "post-prayer"
+      }
+    ],
+    "repeatCount": 3,
+    "notes": {
+      "en": "Thawban reports seeking forgiveness three times. Al-Awzaʿi gives the wording in the same report.",
+      "ar": "روى ثوبان الاستغفار ثلاثًا، وبيّن الأوزاعي صيغته في الرواية نفسها."
+    },
+    "transliteration": "Astaghfirullāh."
+  },
+  {
+    "id": "after-prayer-peace",
+    "title": {
+      "en": "O Allah, You are Peace",
+      "ar": "اللَّهُمَّ أَنْتَ السَّلَامُ"
+    },
+    "arabic": "اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ ذَا الْجَلَالِ وَالْإِكْرَامِ",
+    "translation": {
+      "en": "O Allah, You are Peace, and peace comes from You. Blessed are You, Possessor of Majesty and Honor."
+    },
+    "source": {
+      "en": "Sahih Muslim 591",
+      "ar": "صحيح مسلم ٥٩١",
+      "url": "https://sunnah.com/muslim:591"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "post-prayer"
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "The supplication follows the three requests for forgiveness in Thawban’s report.",
+      "ar": "يأتي هذا الدعاء بعد الاستغفار ثلاثًا في حديث ثوبان."
+    }
+  },
+  {
+    "id": "after-prayer-kursi",
+    "title": {
+      "en": "Ayat al-Kursi after prayer",
+      "ar": "آيَةُ الكُرْسِيِّ بَعْدَ الصَّلَاةِ"
+    },
+    "arabic": "مَنْ قَرَأَ آيَةَ الْكُرْسِيِّ دُبُرَ كُلِّ صَلَاةٍ مَكْتُوبَةٍ، لَمْ يَمْنَعْهُ مِنْ دُخُولِ الْجَنَّةِ إِلَّا أَنْ يَمُوتَ",
+    "translation": {
+      "en": "For someone who recites Ayat al-Kursi after every prescribed prayer, only death stands between them and entering Paradise."
+    },
+    "source": {
+      "en": "Al-Tabarani, Al-Muʿjam al-Kabir 7532",
+      "ar": "الطبراني، المعجم الكبير ٧٥٣٢",
+      "url": "https://dorar.net/h/IMDFWji0"
+    },
+    "grading": {
+      "level": "sahih",
+      "by": {
+        "en": "Al-Albani",
+        "ar": "الألباني"
+      },
+      "reference": {
+        "en": "Sahih al-Jamiʿ 6464",
+        "ar": "صحيح الجامع ٦٤٦٤"
+      }
+    },
+    "triggers": [
+      {
+        "window": "post-prayer"
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "The source reproduces this wording and attributes the sahih grading to Al-Albani. Ayat al-Kursi is Al-Baqarah 2:255.",
+      "ar": "المصدر ينقل هذا اللفظ وتصحيح الألباني له. وآية الكرسي هي الآية ٢٥٥ من سورة البقرة."
+    },
+    "related": {
+      "en": "Read Ayat al-Kursi · Quran 2:255",
+      "ar": "اقرأ آية الكرسي · القرآن ٢:٢٥٥",
+      "url": "https://quran.com/2/255"
+    }
+  },
+  {
+    "id": "dua-last-third",
+    "title": {
+      "en": "Supplication in the last third",
+      "ar": "الدُّعَاءُ فِي الثُّلُثِ الأَخِيرِ"
+    },
+    "arabic": "يَنْزِلُ رَبُّنَا تَبَارَكَ وَتَعَالَى كُلَّ لَيْلَةٍ إِلَى السَّمَاءِ الدُّنْيَا حِينَ يَبْقَى ثُلُثُ اللَّيْلِ الآخِرُ، يَقُولُ مَنْ يَدْعُونِي فَأَسْتَجِيبَ لَهُ",
+    "translation": {
+      "en": "Our Lord, blessed and exalted, descends each night to the lowest heaven when the last third of the night remains, saying: Who calls upon Me, so that I may answer?"
+    },
+    "source": {
+      "en": "Sahih al-Bukhari 1145",
+      "ar": "صحيح البخاري ١١٤٥",
+      "url": "https://sunnah.com/bukhari:1145"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "last-third"
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "Opening excerpt. The narration continues with asking Allah and seeking forgiveness.",
+      "ar": "مقتطف من أول الحديث، وتتمته في سؤال الله والاستغفار."
+    }
+  },
+  {
+    "id": "friday-kahf",
+    "title": {
+      "en": "Surat al-Kahf on Friday",
+      "ar": "سُورَةُ الكَهْفِ يَوْمَ الجُمُعَةِ"
+    },
+    "arabic": "مَنْ قَرَأَ سُورَةَ الْكَهْفِ فِي يَوْمِ الْجُمُعَةِ، أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ",
+    "translation": {
+      "en": "Whoever recites Surat al-Kahf on Friday will have light shining for them between the two Fridays."
+    },
+    "source": {
+      "en": "Al-Bayhaqi, Al-Sunan al-Kubra 6209",
+      "ar": "البيهقي، السنن الكبرى ٦٢٠٩",
+      "url": "https://dorar.net/h/xEr7mhnH?osoul=1"
+    },
+    "grading": {
+      "level": "sahih",
+      "by": {
+        "en": "Al-Albani",
+        "ar": "الألباني"
+      },
+      "reference": {
+        "en": "Sahih al-Jamiʿ 6470",
+        "ar": "صحيح الجامع ٦٤٧٠"
+      }
+    },
+    "triggers": [
+      {
+        "window": "daytime",
+        "weekday": 5
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "The linked entry reproduces Al-Bayhaqi’s wording and records Al-Albani’s grading.",
+      "ar": "ينقل المصدر لفظ البيهقي وتصحيح الألباني."
+    },
+    "related": {
+      "en": "Read Surat al-Kahf · Quran 18",
+      "ar": "اقرأ سورة الكهف · القرآن ١٨",
+      "url": "https://quran.com/18"
+    }
+  },
+  {
+    "id": "friday-salawat",
+    "title": {
+      "en": "Send blessings on Friday",
+      "ar": "الصَّلَاةُ عَلَى النَّبِيِّ يَوْمَ الجُمُعَةِ"
+    },
+    "arabic": "فَأَكْثِرُوا عَلَيَّ مِنَ الصَّلَاةِ فِيهِ فَإِنَّ صَلَاتَكُمْ مَعْرُوضَةٌ عَلَيَّ",
+    "translation": {
+      "en": "Send abundant blessings upon me on it, for your blessings are presented to me."
+    },
+    "source": {
+      "en": "Sunan Abi Dawud 1047",
+      "ar": "سنن أبي داود ١٠٤٧",
+      "url": "https://sunnah.com/abudawud:1047"
+    },
+    "grading": {
+      "level": "sahih",
+      "by": {
+        "en": "Al-Albani",
+        "ar": "الألباني"
+      }
+    },
+    "triggers": [
+      {
+        "window": "daytime",
+        "weekday": 5
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "Excerpt. “On it” refers to Friday. The narration does not specify a repeat count.",
+      "ar": "مقتطف. والمقصود بـ«فيه» يوم الجمعة، ولا يذكر الحديث عددًا محددًا."
+    }
+  },
+  {
+    "id": "friday-dua",
+    "title": {
+      "en": "A time for supplication on Friday",
+      "ar": "سَاعَةُ الدُّعَاءِ يَوْمَ الجُمُعَةِ"
+    },
+    "arabic": "فِيهِ سَاعَةٌ لَا يُوَافِقُهَا عَبْدٌ مُسْلِمٌ، وَهُوَ قَائِمٌ يُصَلِّي، يَسْأَلُ اللَّهَ تَعَالَى شَيْئًا إِلَّا أَعْطَاهُ إِيَّاهُ",
+    "translation": {
+      "en": "There is a time on Friday when, if a Muslim servant is standing in prayer and asks Allah for something, Allah grants it to them."
+    },
+    "source": {
+      "en": "Sahih al-Bukhari 935",
+      "ar": "صحيح البخاري ٩٣٥",
+      "url": "https://sunnah.com/bukhari:935"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "daytime",
+        "weekday": 5
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "Excerpt. This narration gives no clock time for the hour.",
+      "ar": "مقتطف. لا تحدد هذه الرواية وقت الساعة بالدقائق."
+    }
+  },
+  {
+    "id": "suhoor-blessing",
+    "title": {
+      "en": "The blessing in Suhoor",
+      "ar": "بَرَكَةُ السَّحُورِ"
+    },
+    "arabic": "تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً",
+    "translation": {
+      "en": "Have the pre-dawn meal, for there is blessing in it."
+    },
+    "source": {
+      "en": "Sahih al-Bukhari 1923",
+      "ar": "صحيح البخاري ١٩٢٣",
+      "url": "https://sunnah.com/bukhari:1923"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "suhoor"
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "The reminder is scheduled before Fajr on a Ramadan fasting day.",
+      "ar": "يظهر التذكير قبل الفجر في يوم من أيام صيام رمضان."
+    }
+  },
+  {
+    "id": "iftar-hasten",
+    "title": {
+      "en": "Breaking the fast",
+      "ar": "تَعْجِيلُ الإِفْطَارِ"
+    },
+    "arabic": "لَا يَزَالُ النَّاسُ بِخَيْرٍ مَا عَجَّلُوا الْفِطْرَ",
+    "translation": {
+      "en": "People will continue in goodness as long as they break the fast promptly."
+    },
+    "source": {
+      "en": "Sahih al-Bukhari 1957",
+      "ar": "صحيح البخاري ١٩٥٧",
+      "url": "https://sunnah.com/bukhari:1957"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "iftar"
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "Shown when the calculated Iftar begins. Check your local timing convention.",
+      "ar": "يظهر عند بدء وقت الإفطار المحسوب. يُراعى التوقيت المحلي المعتمد."
+    }
+  },
+  {
+    "id": "bedtime-dhikr",
+    "title": {
+      "en": "Remembrance at bedtime",
+      "ar": "ذِكْرُ النَّوْمِ"
+    },
+    "arabic": "بِاسْمِكَ أَمُوتُ وَأَحْيَا",
+    "translation": {
+      "en": "In Your name I die and I live."
+    },
+    "source": {
+      "en": "Sahih al-Bukhari 6312",
+      "ar": "صحيح البخاري ٦٣١٢",
+      "url": "https://sunnah.com/bukhari:6312"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "bedtime"
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "Excerpt for going to bed. Isha is the wallpaper’s cue to start showing it.",
+      "ar": "مقتطف من ذكر النوم. يبدأ التطبيق عرضه بعد دخول وقت العشاء."
+    },
+    "transliteration": "Bismika amūtu wa-aḥyā."
+  },
+  {
+    "id": "ramadan-odd-nights",
+    "title": {
+      "en": "Seek Laylat al-Qadr",
+      "ar": "تَحَرِّي لَيْلَةِ القَدْرِ"
+    },
+    "arabic": "تَحَرَّوْا لَيْلَةَ الْقَدْرِ فِي الْوِتْرِ مِنَ الْعَشْرِ الْأَوَاخِرِ مِنْ رَمَضَانَ",
+    "translation": {
+      "en": "Seek Laylat al-Qadr on the odd nights of the final ten of Ramadan."
+    },
+    "source": {
+      "en": "Sahih al-Bukhari 2017",
+      "ar": "صحيح البخاري ٢٠١٧",
+      "url": "https://sunnah.com/bukhari:2017"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "night",
+        "observance": "odd-night"
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "The trigger uses the selected Hijri calendar and correction, with the night beginning at sunset.",
+      "ar": "يعتمد وقت العرض على التقويم الهجري والتصحيح المختار، وتبدأ الليلة عند الغروب."
+    }
+  },
+  {
+    "id": "arafah-fast",
+    "title": {
+      "en": "Fasting on the Day of Arafah",
+      "ar": "صِيَامُ يَوْمِ عَرَفَةَ"
+    },
+    "arabic": "وَسُئِلَ عَنْ صَوْمِ يَوْمِ عَرَفَةَ فَقَالَ يُكَفِّرُ السَّنَةَ الْمَاضِيَةَ وَالْبَاقِيَةَ",
+    "translation": {
+      "en": "He was asked about fasting on the Day of Arafah and said it expiates the past year and the coming year."
+    },
+    "source": {
+      "en": "Sahih Muslim 1162b",
+      "ar": "صحيح مسلم ١١٦٢ب",
+      "url": "https://sunnah.com/muslim:1162b"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "pre-fajr",
+        "observance": "arafah"
+      },
+      {
+        "window": "daytime",
+        "observance": "arafah"
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "Excerpt. This general reminder does not account for a person’s pilgrimage status.",
+      "ar": "مقتطف. هذا تذكير عام لا يراعي حال الحاج."
+    }
+  },
+  {
+    "id": "remembrance-anytime",
+    "title": {
+      "en": "Words of remembrance",
+      "ar": "كَلِمَتَانِ مِنَ الذِّكْرِ"
+    },
+    "arabic": "سُبْحَانَ اللَّهِ الْعَظِيمِ، سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    "translation": {
+      "en": "Glory be to Allah, the Magnificent. Glory and praise be to Allah."
+    },
+    "source": {
+      "en": "Sahih al-Bukhari 6406",
+      "ar": "صحيح البخاري ٦٤٠٦",
+      "url": "https://sunnah.com/bukhari:6406"
+    },
+    "grading": {
+      "level": "sahih"
+    },
+    "triggers": [
+      {
+        "window": "anytime"
+      }
+    ],
+    "repeatCount": null,
+    "notes": {
+      "en": "The quoted phrases are the closing excerpt. No repeat count is assigned in this narration.",
+      "ar": "اللفظ المعروض ختام الحديث، ولا يذكر الحديث عددًا للتكرار."
+    }
+  }
+]

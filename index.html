@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#f8f9f5" />
+    <meta name="theme-color" content="#f7f1e6" />
     <meta
       name="description"
-      content="Customize and download a live prayer wallpaper with a rotating timeline, ASCII hourglass, and landscapes that follow your prayers."
+      content="Customize and download a live desktop wallpaper with local prayer times, a countdown, and the Hijri date."
     />
     <title>Miqat — Prayer wallpaper studio</title>
     <link rel="icon" href="brand.svg" />
@@ -21,7 +21,7 @@
           ><img src="brand.svg" width="33" height="33" alt="" /><span>Miqat</span></a
         ><span class="brand-divider"></span><span class="brand-desc">Wallpaper studio</span>
         <nav aria-label="Main">
-          <a class="nav-studio" href="#studio"><i data-icon="studio"></i>Studio</a
+          <a href="#settings"><i data-icon="sliders"></i>Customize</a
           ><button id="guide-open"><i data-icon="book"></i>Setup guide</button>
         </nav>
       </div>
@@ -29,8 +29,8 @@
     <main id="studio">
       <section class="intro">
         <div>
-          <h1>Prayer wallpaper<span>.</span></h1>
-          <p>A live prayer timeline and ASCII hourglass for your desktop.</p>
+          <h1>Prayer wallpaper</h1>
+          <p>Live prayer times, a countdown, and the Hijri date on your desktop.</p>
         </div>
         <button class="primary" id="download">
           <i data-icon="download"></i>Download wallpaper
@@ -38,7 +38,7 @@
       </section>
       <section class="wallpaper" id="preview" aria-label="Live wallpaper preview">
         <div class="preview-toolbar">
-          <span class="live-label"><b></b>Live preview</span
+          <span class="live-label" role="status" aria-label="Live preview"><b></b><span class="live-preview-label" aria-hidden="true">Live preview</span><span class="live-short-label" aria-hidden="true">Live</span></span
           ><button id="fullscreen" title="Full screen" aria-label="Full screen">
             <i data-icon="expand"></i>
           </button>
@@ -46,7 +46,7 @@
       </section>
       <section class="settings" id="settings" aria-labelledby="configuration">
         <div class="settings-heading">
-          <h2 id="configuration">Configuration</h2>
+          <h2 id="configuration">Customize wallpaper</h2>
           <div class="actions">
             <button id="reset"><i data-icon="reset"></i>Reset</button
             ><button id="export"><i data-icon="braces"></i>Export config</button>
@@ -78,31 +78,57 @@
               tabindex="-1"
             >
               <i data-icon="clock"></i>Prayer settings
+            </button><button
+              id="tab-calendar"
+              role="tab"
+              aria-selected="false"
+              aria-controls="calendar"
+              tabindex="-1"
+            >
+              <i data-icon="calendar"></i>Hijri calendar
             </button>
           </div>
           <div class="panel" role="tabpanel" id="appearance" aria-labelledby="tab-appearance">
+            <fieldset class="background-setting">
+              <legend>Background</legend>
+              <div class="scene-options">
+                <label class="scene-choice">
+                  <input type="radio" name="background" value="courtyard" data-field="background" />
+                  <span class="scene-thumb courtyard-thumb" aria-hidden="true"></span>
+                  <span>Ottoman courtyard</span>
+                </label>
+                <label class="scene-choice">
+                  <input type="radio" name="background" value="adaptive-local" data-field="background" />
+                  <span class="scene-thumb gradient-thumb" aria-hidden="true"></span>
+                  <span>Adaptive colors</span>
+                </label>
+                <label class="scene-choice">
+                  <input type="radio" name="background" value="adaptive" data-field="background" />
+                  <span class="scene-thumb adaptive-thumb" aria-hidden="true"></span>
+                  <span>Online landscapes</span>
+                </label>
+                <label class="scene-choice">
+                  <input type="radio" name="background" value="black" data-field="background" />
+                  <span class="scene-thumb black-thumb" aria-hidden="true"></span>
+                  <span>Solid black</span>
+                </label>
+              </div>
+            </fieldset>
+            <div class="form-grid render-options">
+              <div class="display-mode-setting">
+                <label class="field">Display mode<select id="render-mode">
+                  <option value="dot">LED dots</option>
+                  <option value="vector">Clean vector</option>
+                </select></label>
+                <details class="led-elements">
+                  <summary>LED elements</summary>
+                  <fieldset id="led-elements" aria-label="Elements rendered as LED dots"></fieldset>
+                </details>
+              </div>
+              <label class="field">LED preset<select id="led-preset"></select></label>
+              <label class="field">Layout<select id="wall-layout"></select></label>
+            </div>
             <div class="appearance-grid">
-              <fieldset>
-                <legend>Background</legend>
-                <div class="scene-options">
-                  <label class="scene-choice"
-                    ><input
-                      type="radio"
-                      name="background"
-                      value="adaptive"
-                      data-field="background"
-                    /><span class="scene-thumb adaptive-thumb" aria-hidden="true"></span
-                    ><span>Adaptive</span></label
-                  ><label class="scene-choice"
-                    ><input
-                      type="radio"
-                      name="background"
-                      value="black"
-                      data-field="background"
-                    /><span class="scene-thumb black-thumb"></span><span>Solid black</span></label
-                  >
-                </div>
-              </fieldset>
               <label class="field"
                 >Wallpaper font<select data-field="font">
                   <option value="mono">Monospace</option>
@@ -114,16 +140,74 @@
                 ><span>Display scale <output id="scale-output">100%</output></span
                 ><input type="range" min="75" max="135" step="5" data-field="scale"
               /></label>
+              <label class="field"
+                >Left display<select data-field="leftDisplay">
+                  <option value="hourglass">Hourglass</option>
+                  <option value="clock">Digital clock</option>
+                  <option value="both">Digital clock and hourglass</option>
+                </select></label
+              >
+              <label class="field">Arabic font<select id="wall-arabic-font">
+                <option value="naskh">Naskh</option>
+                <option value="kufi">Kufi</option>
+              </select></label>
+              <label class="field"
+                >Left display language<select data-field="leftLanguage">
+                  <option value="en">English</option>
+                  <option value="ar">Arabic · العربية</option>
+                </select></label
+              >
+              <label class="field"
+                >Timeline language<select data-field="rightLanguage">
+                  <option value="en">English</option>
+                  <option value="ar">Arabic · العربية</option>
+                </select></label
+              >
             </div>
             <fieldset class="colors">
-              <legend>Colours</legend>
+              <legend>Vector colors</legend>
               <div class="color-grid">
                 <label><input type="color" data-field="textColor" />Wallpaper text</label
-                ><label><input type="color" data-field="accentColor" />Next prayer</label
+                ><label><input type="color" data-field="accentColor" />Countdown</label
                 ><label><input type="color" data-field="fullColor" />Full hourglass</label
                 ><label><input type="color" data-field="emptyColor" />Empty hourglass</label>
               </div>
             </fieldset>
+            <details>
+              <summary>LED styling</summary>
+              <div class="form-grid led-scope">
+                <label class="field">Style<select id="led-widget"><option value="">All widgets</option></select></label>
+                <button id="led-reset" type="button" disabled>Reset widget overrides</button>
+              </div>
+              <div class="form-grid" id="led-fields"></div>
+              <div class="prayer-extras">
+                <label class="check-label"><input type="checkbox" id="led-scanlines" />Scanlines</label>
+                <label class="check-label"><input type="checkbox" id="led-bezel" />Bezel</label>
+              </div>
+            </details>
+            <details>
+              <summary>Performance</summary>
+              <label class="field range-field">
+                <span>LED frame cap <output id="fps-output"></output></span>
+                <input type="range" id="wall-fps" min="1" max="60" step="1" />
+              </label>
+              <label class="check-label"><input type="checkbox" id="wall-low-power" />Low power</label>
+            </details>
+            <details>
+              <summary>Reminders</summary>
+              <div class="form-grid reminder-settings">
+                <label class="check-label"><input type="checkbox" id="show-reminders" />Show reminders</label>
+                <label class="field">Rotation interval (minutes)
+                  <input type="number" id="reminder-interval" min="1" max="120" step="1" required />
+                </label>
+                <label class="field">Reminder language<select id="reminder-language">
+                  <option value="auto">Follow timeline language</option>
+                  <option value="en">English</option>
+                  <option value="ar">Arabic · العربية</option>
+                </select></label>
+                <button type="button" id="reminder-unpin" hidden>Clear pinned reminder</button>
+              </div>
+            </details>
           </div>
           <div
             class="panel"
@@ -133,11 +217,19 @@
             hidden
           >
             <div class="location-controls">
-              <label class="check-label"
-                ><input type="checkbox" data-field="autoLocation" />Use device location</label
-              ><span id="location-status" role="status"
-                >Use your device coordinates and time zone.</span
-              >
+              <label class="field">Location source<select data-field="locationMode">
+                <option value="manual">Manual coordinates</option>
+                <option value="city">Search cities</option>
+                <option value="device">Device location</option>
+              </select></label>
+              <button type="button" id="retry-location" hidden>Refresh location</button>
+              <span id="location-status" role="status"></span>
+            </div>
+            <div id="city-field" hidden>
+              <label class="field">Search bundled cities
+                <input type="search" id="city-search" list="city-options" autocomplete="off" dir="auto" />
+              </label>
+              <datalist id="city-options"></datalist>
             </div>
             <div class="form-grid">
               <label class="field"
@@ -174,6 +266,11 @@
                   <option value="24">24-hour</option>
                   <option value="12">12-hour</option>
                 </select></label
+              ><label class="field">Numerals<select data-field="numerals">
+                <option value="auto">Follow display language</option>
+                <option value="latn">Latin (123)</option>
+                <option value="arab">Arabic-Indic (١٢٣)</option>
+              </select></label
               >
             </div>
           </div>
@@ -181,11 +278,17 @@
             <div class="form-grid">
               <label class="field"
                 >Calculation method<select data-field="method">
-                  <option value="3">Muslim World League</option>
-                  <option value="4">Umm al-Qura, Makkah</option>
-                  <option value="2">ISNA, North America</option>
-                  <option value="1">University of Islamic Sciences, Karachi</option>
-                  <option value="5">Egyptian General Authority of Survey</option>
+                  <option value="mwl">Muslim World League</option>
+                  <option value="umm-al-qura">Umm al-Qura, Makkah</option>
+                  <option value="isna">ISNA, North America</option>
+                  <option value="karachi">University of Islamic Sciences, Karachi</option>
+                  <option value="egypt">Egyptian General Authority of Survey</option>
+                  <option value="tehran">Institute of Geophysics, Tehran</option>
+                  <option value="jafari">Leva Research Institute, Qum</option>
+                  <option value="france">Muslims of France</option>
+                  <option value="russia">Spiritual Administration of Muslims of Russia</option>
+                  <option value="malaysia">Malaysia (JAKIM angles)</option>
+                  <option value="singapore">Singapore (MUIS angles)</option>
                 </select></label
               ><label class="field"
                 >Asr convention<select data-field="school">
@@ -193,11 +296,30 @@
                   <option value="1">Hanafi</option>
                 </select></label
               ><label class="field"
-                >Timing source<select data-field="source">
-                  <option value="aladhan">AlAdhan with offline fallback</option>
-                  <option value="local">Calculate on this device</option>
+                >High-latitude twilight<select data-field="highLatitude">
+                  <option value="angle">Angle-based</option>
+                  <option value="middle">Middle of the night</option>
+                  <option value="seventh">One-seventh of the night</option>
+                  <option value="none">Astronomical twilight only</option>
                 </select></label
               >
+              <label class="field">Polar fallback<select data-field="polarFallback">
+                <option value="reference">Estimate using 48.5° latitude</option>
+                <option value="unavailable">Show unavailable times</option>
+              </select></label>
+              <label class="field"
+                >Islamic midnight<select data-field="midnight">
+                  <option value="off">Sunset to Fajr, details only</option>
+                  <option value="sunrise">Halfway from sunset to sunrise</option>
+                  <option value="fajr">Halfway from sunset to Fajr</option>
+                </select></label
+              >
+              <label class="field">Duha start (minutes after sunrise)
+                <input type="number" min="0" max="60" step="1" required data-field="duhaOffset" />
+              </label>
+              <label class="field">Imsak reminder (minutes before Fajr)
+                <input type="number" min="0" max="60" step="1" required data-field="imsakOffset" />
+              </label>
             </div>
             <div class="prayer-extras">
               <label class="check-label"
@@ -205,11 +327,35 @@
                 timeline</label
               ><span id="source-status" role="status"></span>
             </div>
+            <div class="prayer-extras">
+              <label class="check-label"><input type="checkbox" data-field="tahajjud" />Show Tahajjud window</label>
+              <label class="check-label"><input type="checkbox" data-field="fridayMode" />Emphasize Jumu’ah on Fridays</label>
+              <label class="check-label"><input type="checkbox" data-field="ramadanMode" />Prioritize Ramadan countdowns</label>
+            </div>
             <details>
               <summary>Prayer time adjustments</summary>
               <p>Add or subtract minutes for each event.</p>
               <div class="offsets" id="offsets"></div>
             </details>
+            <details>
+              <summary>Iqamah offsets</summary>
+              <p>Minutes after each prayer starts. Leave blank to hide its countdown.</p>
+              <div class="offsets" id="iqamah-offsets"></div>
+            </details>
+          </div>
+          <div class="panel" role="tabpanel" id="calendar" aria-labelledby="tab-calendar" hidden>
+            <div class="form-grid">
+              <label class="field">Calendar<select data-field="hijriCalendar">
+                <option value="islamic-umalqura">Umm al-Qura</option>
+                <option value="islamic-civil">Islamic civil</option>
+              </select></label>
+              <label class="field">Moon-sighting correction (days)
+                <input type="number" min="-2" max="2" step="1" required data-field="hijriCorrection" />
+              </label>
+            </div>
+            <label class="check-label">
+              <input type="checkbox" data-field="hijriSunset" />Advance the Hijri date at sunset
+            </label>
           </div>
         </div>
       </section>
@@ -249,15 +395,14 @@
       </ol>
       <p class="guide-note">
         Device location needs access from your browser or wallpaper host. Saved coordinates work
-        offline. Adaptive backgrounds use public-domain National Park Service photos from Wikimedia
-        Commons and include an offline landscape.
+        offline. Online landscapes use public-domain National Park Service photos from Wikimedia
+        Commons, with a colour gradient when a photo is unavailable.
       </p>
     </dialog>
     <div id="toast" role="status" hidden></div>
     <script src="config.js"></script>
     <script src="icons.js"></script>
-    <script src="vendor/praytime.js"></script>
-    <script src="timings.js"></script>
+    <script src="engine.js"></script>
     <script src="background.js"></script>
     <script src="wallpaper.js"></script>
     <script src="export.js"></script>

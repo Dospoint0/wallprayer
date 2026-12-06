@@ -11,15 +11,38 @@
     <main class="wallpaper" aria-label="Live prayer wallpaper"></main>
     <script src="config.js"></script>
     <script src="icons.js"></script>
-    <script src="vendor/praytime.js"></script>
-    <script src="timings.js"></script>
+    <script src="engine.js"></script>
     <script src="background.js"></script>
     <script src="wallpaper.js"></script>
     <script>
-      const wallpaper = SalahWallpaper.mount(document.querySelector("main"), window.SALAH_CONFIG);
-      if (window.SALAH_CONFIG.autoLocation)
+      const config = { ...window.SALAH_CONFIG, ...MiqatEngine.normalizeEngineConfig(window.SALAH_CONFIG) };
+      const locationKey = "miqat.wallpaper.device:" + window.location.pathname;
+      const reminderKey = "miqat.wallpaper.reminder:" + window.location.pathname;
+      config.reminders = MiqatEngine.normalizeReminderSettings(config);
+      try {
+        const savedPin = localStorage.getItem(reminderKey);
+        if (savedPin !== null) config.reminders.pinnedId = JSON.parse(savedPin);
+      } catch {}
+      if (config.locationMode === "device") {
+        try {
+          const saved = JSON.parse(localStorage.getItem(locationKey));
+          if (saved) {
+            const { latitude, longitude, timezone, location } = MiqatEngine.normalizeEngineConfig({ ...config, ...saved });
+            Object.assign(config, { latitude, longitude, timezone, location });
+          }
+        } catch {}
+      }
+      const wallpaper = SalahWallpaper.mount(document.querySelector("main"), config, undefined, (id) => {
+        config.reminders.pinnedId = id;
+        try { localStorage.setItem(reminderKey, JSON.stringify(id)); } catch {}
+        wallpaper.update(config);
+      });
+      if (config.locationMode === "device")
         SalahWallpaper.locate(
-          (position) => wallpaper.update({ ...window.SALAH_CONFIG, ...position }),
+          (position) => {
+            try { localStorage.setItem(locationKey, JSON.stringify(position)); } catch {}
+            wallpaper.update({ ...config, ...position });
+          },
           () => {},
         );
     </script>

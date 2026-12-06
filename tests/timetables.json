@@ -1,0 +1,29 @@
+[
+  {
+    "place": "Riyadh",
+    "source": "https://www.al-habib.info/prayer-time/for/Saudi%20Arabia/Riyadh%2C%20Riyadh/NT_vBiI9G92Xrl7iFlRtaDqaB/2026/",
+    "options": { "latitude": 24.682, "longitude": 46.687, "timezone": "Asia/Riyadh", "method": "umm-al-qura" },
+    "rows": [
+      { "date": "2026-06-21", "local": ["03:32", "05:04", "11:58", "15:17", "18:47", "20:17"], "maximumMinutes": [2, 2, 5, 2, 2, 2] },
+      { "date": "2026-12-01", "local": ["04:57", "06:20", "11:46", "14:45", "17:05", "18:35"], "maximumMinutes": [2, 2, 5, 2, 2, 2] }
+    ]
+  },
+  {
+    "place": "London",
+    "source": "https://www.eastlondonmosque.org.uk/Handlers/Download.ashx?IDMF=0a9e5418-6204-4d81-a374-9b7836148e2d",
+    "options": { "latitude": 51.519, "longitude": -0.065, "timezone": "Europe/London", "method": "mwl" },
+    "rows": [
+      { "date": "2026-06-21", "local": ["02:40", "04:40", "13:07", "17:25", "21:25", "22:43"], "maximumMinutes": [22, 5, 5, 3, 6, 50], "hanafiAsr": "18:40" },
+      { "date": "2026-12-02", "local": ["06:00", "07:42", "11:55", "13:37", "15:58", "17:35"], "maximumMinutes": [20, 5, 6, 3, 6, 16], "hanafiAsr": "14:09" }
+    ]
+  },
+  {
+    "place": "Singapore",
+    "source": "https://isomer-user-content.by.gov.sg/48/f989baef-c5eb-440e-b3bb-874626a0664e/Prayer%20timetable%202026.pdf",
+    "options": { "latitude": 1.3521, "longitude": 103.8198, "timezone": "Asia/Singapore", "method": "singapore" },
+    "rows": [
+      { "date": "2026-06-21", "local": ["05:37", "07:01", "13:08", "16:33", "19:13", "20:28"], "maximumMinutes": [2, 2, 3, 2, 2, 2] },
+      { "date": "2026-12-02", "local": ["05:30", "06:53", "12:56", "16:20", "18:56", "20:11"], "maximumMinutes": [2, 2, 3, 2, 2, 2] }
+    ]
+  }
+]

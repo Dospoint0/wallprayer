@@ -1,0 +1,12 @@
+{
+  "name": "miqat-wallpaper",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-isolation=none"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.7",
+    "typescript": "5.9.3"
+  }
+}

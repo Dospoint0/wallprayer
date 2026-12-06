@@ -10,3 +10,21 @@
   font-weight: 100 1000;
   font-display: swap;
 }
+@font-face {
+  font-family: "Miqat Mono";
+  src: url("fonts/miqat-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Miqat Naskh";
+  src: url("fonts/miqat-naskh.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Miqat Kufi";
+  src: url("fonts/miqat-kufi.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}

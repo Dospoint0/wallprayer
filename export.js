@@ -78,38 +78,11 @@
   function exportConfig(config) {
     save(new Blob([configText(config)], { type: "text/javascript" }), "config.js");
   }
-  const files = [
-    "wallpaper.html",
-    "wallpaper.css",
-    "fonts.css",
-    "icons.js",
-    "vendor/praytime.js",
-    "timings.js",
-    "background.js",
-    "wallpaper.js",
-    "fonts/dm-sans.woff2",
-    "fonts/instrument-serif.woff2",
-    "fonts/dm-sans-OFL.txt",
-    "fonts/instrument-serif-OFL.txt",
-    "INSTALL.txt",
-    "wayland.py",
-    "project.json",
-    "LivelyInfo.json",
-  ];
-  async function asset(name) {
-    if (window.MIQAT_ASSETS?.[name])
-      return Uint8Array.from(atob(window.MIQAT_ASSETS[name]), (c) => c.charCodeAt(0));
-    const response = await fetch(name);
-    if (!response.ok) throw new Error("Missing " + name);
-    return new Uint8Array(await response.arrayBuffer());
-  }
   async function bundle(config) {
-    const entries = await Promise.all(
-      files.map(async (name) => [
-        name === "wallpaper.html" ? "index.html" : name,
-        await asset(name),
-      ]),
-    );
+    const entries = Object.entries(window.MIQAT_ASSETS).map(([name, encoded]) => [
+      name === "wallpaper.html" ? "index.html" : name,
+      Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0)),
+    ]);
     entries.push(["config.js", encoder.encode(configText(config))]);
     return zip(entries);
   }
