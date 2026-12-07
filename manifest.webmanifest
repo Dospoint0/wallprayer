@@ -1,6 +1,6 @@
 {
-  "name": "Miqat — Prayer wallpaper studio",
-  "short_name": "Miqat",
+  "name": "Prayer wallpaper studio",
+  "short_name": "Prayer wallpaper",
   "description": "Design a live prayer-times wallpaper, calculated on-device and available offline.",
   "id": "./",
   "start_url": "./",
