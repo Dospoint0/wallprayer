@@ -2,18 +2,21 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="dark light" />
     <title>Miqat · Prayer wallpaper</title>
     <link rel="stylesheet" href="fonts.css" />
     <link rel="stylesheet" href="wallpaper.css" />
   </head>
   <body class="wall-only">
     <main class="wallpaper" aria-label="Live prayer wallpaper"></main>
+    <script src="assets/slots.js"></script>
     <script src="config.js"></script>
     <script src="icons.js"></script>
     <script src="engine.js"></script>
-    <script src="background.js"></script>
+    <script src="ornaments.js"></script>
+    <script src="scene.js"></script>
     <script src="wallpaper.js"></script>
     <script>
       const config = { ...window.SALAH_CONFIG, ...MiqatEngine.normalizeEngineConfig(window.SALAH_CONFIG) };
@@ -33,11 +36,66 @@
           }
         } catch {}
       }
+
+      /* Preview/debug query parameters (ignored when absent), e.g.
+       * ?aesthetic=ottoman&t=2026-12-07T05:30&speed=60&bg=sky&layout=centered&lang=ar&format=12
+       * aesthetic · bg · layout · mode (dot|vector) · preset · lang (en|ar) · left · right · format (12|24)
+       * motion (full|subtle|off) · pattern · ornaments (0|1) · font · numerals · reminders (0|1) · lowpower (0|1)
+       * sunrise (0|1) · midnight (off|sunrise|fajr) · prohibited (0|1) · tahajjud (0|1)
+       * t (local time in the configured zone, or ISO with offset) · speed (clock multiplier with t) */
+      const params = new URLSearchParams(location.search);
+      let devClock = null;
+      if ([...params.keys()].length) {
+        const get = (name) => params.get(name);
+        if (get("aesthetic") && MiqatEngine.applyAesthetic) Object.assign(config, MiqatEngine.applyAesthetic(config, get("aesthetic")));
+        config.appearance = { ...config.appearance };
+        config.scene = { ...MiqatEngine.normalizeAppearance(config).scene, ...config.scene };
+        if (get("bg")) { config.scene.background = get("bg"); delete config.background; }
+        if (get("motion")) config.scene.motion = get("motion");
+        if (get("pattern")) config.scene.pattern = get("pattern");
+        if (get("color")) config.scene.color = "#" + get("color").replace("#", "");
+        if (get("layout")) config.layout = { template: get("layout") };
+        if (get("mode")) config.appearance.mode = get("mode");
+        if (get("preset")) config.appearance.preset = get("preset");
+        if (get("ornaments")) config.appearance.ornaments = get("ornaments") !== "0";
+        if (get("lang")) config.leftLanguage = config.rightLanguage = get("lang");
+        if (get("left")) config.leftLanguage = get("left");
+        if (get("right")) config.rightLanguage = get("right");
+        if (get("format")) config.format = get("format");
+        if (get("font")) config.font = get("font");
+        if (get("numerals")) config.numerals = get("numerals");
+        if (get("reminders")) config.reminders = { ...config.reminders, enabled: get("reminders") !== "0" };
+        if (get("lowpower")) config.performance = { ...config.performance, lowPower: get("lowpower") === "1" };
+        for (const name of ["sunrise", "prohibited", "tahajjud"]) {
+          if (get(name) === "0" || get(name) === "1") config[name] = get(name) === "1";
+        }
+        if (get("midnight")) config.midnight = get("midnight");
+        if (get("t")) {
+          const text = get("t");
+          let start = Date.parse(text);
+          if (!/[zZ]|[+-]\d\d:?\d\d$/.test(text)) {
+            // Interpret a bare local time in the configured zone.
+            const guess = Date.parse(text + "Z");
+            const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+              timeZone: config.timezone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+              hour: "2-digit", minute: "2-digit", second: "2-digit",
+            }).formatToParts(guess).map((p) => [p.type, p.value]));
+            const shown = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+            start = guess - (shown - guess);
+          }
+          const speed = Number(get("speed")) || 1;
+          const real = Date.now();
+          if (Number.isFinite(start)) devClock = () => start + (Date.now() - real) * speed;
+        }
+      }
+
       const wallpaper = SalahWallpaper.mount(document.querySelector("main"), config, undefined, (id) => {
         config.reminders.pinnedId = id;
         try { localStorage.setItem(reminderKey, JSON.stringify(id)); } catch {}
         wallpaper.update(config);
       });
+      if (devClock) wallpaper.setClock(devClock);
+      window.miqatWallpaper = wallpaper;
       if (config.locationMode === "device")
         SalahWallpaper.locate(
           (position) => {

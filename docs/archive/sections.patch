@@ -1,0 +1,720 @@
+diff --git b/README.md a/README.md
+index 75539f8..3e57679 100644
+--- b/README.md
++++ a/README.md
+@@ -41,6 +41,8 @@ is an installable, offline-capable web app.
+ - Settings tabs for look, scene, place, prayers and Hijri, including a custom background upload.
+   The upload stays in your browser (IndexedDB) and is written into the ZIP as
+   `assets/background.<ext>`.
++- Monthly timetable with month navigation, today and Friday highlighting, a print stylesheet, CSV
++  download and an `.ics` calendar file (choose prayers, alert and event length).
+ - **Share**: the design is compressed into the link fragment (`#s=…`, deflate + base64url, never sent
+   to a server), with copy, QR code and the Web Share API. Location is included only if you tick it,
+   and uploaded images are never included. Opening a link applies it with an Undo toast.
+@@ -51,13 +53,16 @@ is an installable, offline-capable web app.
+ - PWA: web app manifest, versioned service worker that precaches the whole studio (including the
+   ZIP builder), and an Install button when the browser offers one. The service worker only runs
+   over http(s), not from `file://`.
++- Prayer notifications (opt-in): checked on this device while the studio or installed app is open.
++  There is no push server, so nothing fires once every Miqat window is closed; the studio says so
++  and suggests the `.ics` export for alarms instead.
+ 
+ ## Build and run
+ 
+ Install Node.js 24 and Python 3, then run `npm ci` and `python3 build.py` from the repository root
+ (`python3 build.py --out DIR` builds elsewhere). Open `dist/index.html` in a browser, or serve it:
+ `python3 -m http.server --directory dist 8000` and open `http://localhost:8000` (needed for the
+-service worker and install prompt). The built studio and wallpaper also work directly
++service worker, install prompt and notifications). The built studio and wallpaper also work directly
+ from disk without Node, Python or a connection.
+ 
+ Checks: `npm run typecheck` and `npm test`.
+@@ -112,7 +117,7 @@ verified public-domain / CC sources (Wikimedia Commons, The Met Open Access).
+ | --- | --- | --- |
+ | Engine | `src/**` → `dist/engine.js` (global `MiqatEngine`) | TypeScript bundled by esbuild: prayer schedule and context, prohibited windows, `getDayCycle`, `buildTimetable` + CSV/ICS writers, share codec, config normalizers and `AESTHETICS`, LED renderer. Tested with `node --test`. |
+ | Wallpaper | `wallpaper.html`, `wallpaper.js`, `wallpaper.css`, `scene.js`, `ornaments.js`, `snapshot.js` | `SalahWallpaper.mount()` → `{ update, stop, setClock, render, snapshot }`; `SalahScene` draws the canvas backgrounds and gallery thumbnails. |
+-| Studio | `index.html`, `studio.css`, `studio.js`, `studio/*.js`, `export.js` | Vanilla JS, no framework. `studio.js` owns the config and exposes `window.MiqatStudio` (config, `onChange`, `replace`, `applyAesthetic`, `toast`, dialogs) to feature modules: `theme`, `hero`, `geometry`, `scrubber`, `gallery`, `share`, `png`, `pwa`. |
++| Studio | `index.html`, `studio.css`, `studio.js`, `studio/*.js`, `export.js` | Vanilla JS, no framework. `studio.js` owns the config and exposes `window.MiqatStudio` (config, `onChange`, `replace`, `applyAesthetic`, `toast`, dialogs) to feature modules: `theme`, `hero`, `geometry`, `scrubber`, `gallery`, `timetable`, `share`, `png`, `notify`, `pwa`. |
+ | Export | `export.js`, `bundle-assets.js` (generated) | Builds the wallpaper ZIP in the browser from base64-embedded files, so downloads work offline and from `file://`. |
+ | Build | `build.py` | Bundles the engine, copies the studio and wallpaper, embeds the ZIP payload, applies build-time slots, writes `miqat-wallpaper.zip`, and stamps `sw.js` with a content hash and precache list. |
+ | Offline | `sw.js`, `manifest.webmanifest` | Network-first for the page, cache-first for versioned files; old caches are deleted on activation. |
+diff --git b/index.html a/index.html
+index 5bf5757..b8a9ad9 100644
+--- b/index.html
++++ a/index.html
+@@ -52,6 +52,8 @@
+         <nav class="site-nav" aria-label="Sections">
+           <a href="#styles">Styles</a>
+           <a href="#studio">Studio</a>
++          <a href="#timetable">Timetable</a>
++          <a href="#engineering">Under the hood</a>
+         </nav>
+         <div class="header-actions">
+           <button type="button" class="ghost-btn" id="install" hidden>
+@@ -419,6 +421,143 @@
+           </div>
+         </div>
+       </section>
++
++      <!-- ── Timetable ────────────────────────────────────────────────────── -->
++      <section class="band timetable" id="timetable" aria-labelledby="timetable-title">
++        <header class="section-head">
++          <p class="eyebrow">III · Timetable</p>
++          <h2 id="timetable-title">The month at a glance</h2>
++          <p id="tt-subtitle">Calculated for your settings. Print it, or carry it into your calendar.</p>
++        </header>
++        <div class="tt-layout">
++          <div class="tt-card">
++            <div class="tt-bar">
++              <button type="button" class="icon-btn" id="tt-prev" aria-label="Previous month"><i data-icon="chevron-left"></i></button>
++              <h3 id="tt-month" aria-live="polite">—</h3>
++              <button type="button" class="icon-btn" id="tt-next" aria-label="Next month"><i data-icon="chevron-right"></i></button>
++              <button type="button" class="ghost-btn small" id="tt-today">This month</button>
++            </div>
++            <div class="tt-scroll" tabindex="0" role="region" aria-labelledby="tt-month">
++              <table class="tt-table" id="tt-table">
++                <caption class="sr-only" id="tt-caption"></caption>
++                <thead></thead>
++                <tbody></tbody>
++              </table>
++            </div>
++            <p class="tt-print-note">Miqat · times calculated on-device; verify with your local mosque.</p>
++          </div>
++          <aside class="tt-aside" aria-label="Take the timetable with you">
++            <div class="aside-card">
++              <h3><i data-icon="calendar"></i>Download</h3>
++              <div class="dl-row">
++                <button type="button" class="secondary" id="tt-csv"><i data-icon="table"></i>CSV</button>
++                <button type="button" class="secondary" id="tt-print"><i data-icon="print"></i>Print</button>
++              </div>
++              <form class="ics-form" id="ics-form">
++                <fieldset>
++                  <legend>Calendar file (.ics)</legend>
++                  <div class="check-grid compact" id="ics-prayers"></div>
++                </fieldset>
++                <div class="form-grid two">
++                  <label class="field">Alert<select id="ics-alarm">
++                    <option value="">None</option>
++                    <option value="0">At start</option>
++                    <option value="5">5 min before</option>
++                    <option value="10" selected>10 min before</option>
++                    <option value="15">15 min before</option>
++                    <option value="30">30 min before</option>
++                  </select></label>
++                  <label class="field">Event length<select id="ics-duration">
++                    <option value="10">10 min</option>
++                    <option value="15" selected>15 min</option>
++                    <option value="30">30 min</option>
++                  </select></label>
++                </div>
++                <button type="submit" class="primary" id="tt-ics"><i data-icon="calendar"></i>Download .ics</button>
++                <p class="note">Imports into Google, Apple and Outlook calendars — alerts then work even when Miqat is closed.</p>
++              </form>
++            </div>
++            <div class="aside-card" id="notify-card">
++              <h3><i data-icon="bell"></i>Prayer alerts</h3>
++              <p class="note" id="notify-copy">Get a notification when each prayer begins. Alerts are scheduled on this device while the studio or installed app is open — web pages can’t wake themselves later without a push server, and Miqat has none. For alerts when it’s closed, use the calendar file above.</p>
++              <label class="switch"><input type="checkbox" id="notify-enabled" /><span>Enable prayer alerts</span></label>
++              <label class="field">Notify<select id="notify-before">
++                <option value="0">At the start time</option>
++                <option value="5">5 minutes before</option>
++                <option value="10">10 minutes before</option>
++                <option value="15">15 minutes before</option>
++              </select></label>
++              <div class="dl-row">
++                <button type="button" class="ghost-btn small" id="notify-test">Send a test alert</button>
++              </div>
++              <p class="note" id="notify-status" role="status"></p>
++            </div>
++          </aside>
++        </div>
++      </section>
++
++      <!-- ── Under the hood ───────────────────────────────────────────────── -->
++      <section class="band engineering" id="engineering" aria-labelledby="eng-title">
++        <header class="section-head">
++          <p class="eyebrow">IV · Under the hood</p>
++          <h2 id="eng-title">Quiet on the surface, careful underneath</h2>
++          <p>Miqat is a small, dependency-light system: one typed engine shared by the studio, the wallpaper and the tests.</p>
++        </header>
++        <ol class="pipeline" aria-label="Build pipeline">
++          <li><span class="pl-k">src/engine.ts</span><span class="pl-v">TypeScript, strict</span></li>
++          <li><span class="pl-k">esbuild</span><span class="pl-v">one IIFE · <code>MiqatEngine</code></span></li>
++          <li><span class="pl-k">Studio</span><span class="pl-v">this page · PWA</span></li>
++          <li><span class="pl-k">Wallpaper ZIP</span><span class="pl-v">file:// portable</span></li>
++          <li><span class="pl-k">node:test</span><span class="pl-v">same bundle, CI</span></li>
++        </ol>
++        <div class="eng-grid">
++          <article class="eng-card">
++            <i data-icon="cpu"></i>
++            <h3>On-device astronomy</h3>
++            <p>Prayer times come from a typed wrapper around the MIT-licensed PrayTime algorithm — 11 conventions, Hanafi Asr, high-latitude and polar fallbacks, Umm al-Qura Ramadan Isha. Nothing about your location leaves the browser.</p>
++          </article>
++          <article class="eng-card">
++            <i data-icon="check"></i>
++            <h3>Validated against published timetables</h3>
++            <p>Fixtures compare engine output with the Umm al-Qura (Riyadh), MUIS (Singapore) and East London Mosque timetables on solstice dates. Most starts land within ±2 minutes; known methodology gaps are documented, not hidden.</p>
++          </article>
++          <article class="eng-card">
++            <i data-icon="grid"></i>
++            <h3>LED renderer with damage tracking</h3>
++            <p>Text is shaped in an offscreen canvas, sampled into dot masks and cached as stamps. Only regions that change are cleared and repainted — the idle wallpaper measured about 6% of one core, under 0.1% when hidden.</p>
++          </article>
++          <article class="eng-card">
++            <i data-icon="offline"></i>
++            <h3>Offline first</h3>
++            <p>A versioned service worker precaches the studio, so it installs as an app and reloads without a network. The downloaded wallpaper is plain files that run from <code>file://</code> with no server at all.</p>
++          </article>
++          <article class="eng-card">
++            <i data-icon="code"></i>
++            <h3>Isomorphic engine</h3>
++            <p>The same <code>MiqatEngine</code> bundle drives the studio, the wallpaper, the timetable exports (CSV, RFC&nbsp;5545 ICS) and the compressed share links — and runs under Node for the test suite.</p>
++          </article>
++          <article class="eng-card">
++            <i data-icon="shield"></i>
++            <h3>Typed, tested, deployed by CI</h3>
++            <p><code>tsc --strict</code> and <code>node:test</code> run on every push; GitHub Actions builds and deploys this page only when both pass. Keyboard, screen-reader and reduced-motion support are part of the definition of done.</p>
++          </article>
++        </div>
++        <div class="validation">
++          <h3>Engine minus published start, minutes</h3>
++          <div class="tt-scroll" tabindex="0" role="region" aria-label="Validation results">
++            <table class="val-table">
++              <thead><tr><th scope="col">Source</th><th scope="col">Date</th><th scope="col">Fajr</th><th scope="col">Sunrise</th><th scope="col">Dhuhr</th><th scope="col">Asr</th><th scope="col">Maghrib</th><th scope="col">Isha</th></tr></thead>
++              <tbody>
++                <tr><th scope="row">Riyadh · Umm al-Qura (Alhabib)</th><td>2026-06-21</td><td>+1</td><td>+1</td><td>−3</td><td>−1</td><td>−2</td><td>−2</td></tr>
++                <tr><th scope="row">Riyadh · Umm al-Qura (Alhabib)</th><td>2026-12-01</td><td>+1</td><td>0</td><td>−4</td><td>−1</td><td>−1</td><td>−1</td></tr>
++                <tr><th scope="row">Singapore · MUIS</th><td>2026-06-21</td><td>−1</td><td>−1</td><td>−2</td><td>0</td><td>0</td><td>0</td></tr>
++                <tr><th scope="row">Singapore · MUIS</th><td>2026-12-02</td><td>0</td><td>−1</td><td>−2</td><td>−1</td><td>0</td><td>−1</td></tr>
++              </tbody>
++            </table>
++          </div>
++          <p class="note">Dhuhr differences reflect the safety margins many timetables add after solar noon. London (East London Mosque) uses a different twilight convention; its comparison and caveats are in the README.</p>
++        </div>
++      </section>
+     </main>
+ 
+     <footer class="site-footer">
+@@ -446,6 +585,7 @@
+           <ul>
+             <li><a href="#studio">Open the studio</a></li>
+             <li><button type="button" class="link-btn" data-open="guide">Setup guide</button></li>
++            <li><a href="#engineering">Engineering notes</a></li>
+             <li><a href="https://github.com/dospoint0/wallprayer" rel="noopener">Source on GitHub</a></li>
+           </ul>
+         </div>
+@@ -531,8 +671,10 @@
+     <script src="studio/hero.js"></script>
+     <script src="studio/scrubber.js"></script>
+     <script src="studio/gallery.js"></script>
++    <script src="studio/timetable.js"></script>
+     <script src="studio/share.js"></script>
+     <script src="studio/png.js"></script>
++    <script src="studio/notify.js"></script>
+     <script src="studio/pwa.js"></script>
+   </body>
+ </html>
+diff --git b/manifest.webmanifest a/manifest.webmanifest
+index 8102fb6..39e058a 100644
+--- b/manifest.webmanifest
++++ a/manifest.webmanifest
+@@ -1,7 +1,7 @@
+ {
+   "name": "Miqat — Prayer wallpaper studio",
+   "short_name": "Miqat",
+-  "description": "Design a live prayer-times wallpaper, calculated on-device and available offline.",
++  "description": "Design a live prayer-times wallpaper, browse the monthly timetable and get prayer alerts — all calculated on-device and available offline.",
+   "id": "./",
+   "start_url": "./",
+   "scope": "./",
+diff --git b/studio.css a/studio.css
+index 9a55760..4655be7 100644
+--- b/studio.css
++++ a/studio.css
+@@ -185,14 +185,14 @@ button:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important
+ .note { font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
+ 
+ /* Faint code-drawn khatam lattice (CSS mask) used on bands and cards. */
+-.pattern-layer, .styles::before {
++.pattern-layer, .engineering::before, .styles::before {
+   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; width: auto;
+   background: var(--gold);
+   opacity: var(--pattern-alpha);
+   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%23000' stroke-width='.8'%3E%3Cpath d='M32 12 52 32 32 52 12 32Z M17.9 17.9h28.2v28.2H17.9Z M32 0v12m0 40v12M0 32h12m40 0h12 M0 0l17.9 17.9M64 0 46.1 17.9M0 64l17.9-17.9M64 64 46.1 46.1'/%3E%3C/svg%3E") 0 0 / 64px 64px repeat;
+   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%23000' stroke-width='.8'%3E%3Cpath d='M32 12 52 32 32 52 12 32Z M17.9 17.9h28.2v28.2H17.9Z M32 0v12m0 40v12M0 32h12m40 0h12 M0 0l17.9 17.9M64 0 46.1 17.9M0 64l17.9-17.9M64 64 46.1 46.1'/%3E%3C/svg%3E") 0 0 / 64px 64px repeat;
+ }
+-.styles::before {
++.styles::before, .engineering::before {
+   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%23000' stroke-width='.8'%3E%3Cpath d='M32 12 52 32 32 52 12 32Z M17.9 17.9h28.2v28.2H17.9Z M32 0v12m0 40v12M0 32h12m40 0h12 M0 0l17.9 17.9M64 0 46.1 17.9M0 64l17.9-17.9M64 64 46.1 46.1'/%3E%3C/svg%3E"), linear-gradient(transparent, #000 30%, #000 70%, transparent);
+   -webkit-mask-composite: source-in;
+   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%23000' stroke-width='.8'%3E%3Cpath d='M32 12 52 32 32 52 12 32Z M17.9 17.9h28.2v28.2H17.9Z M32 0v12m0 40v12M0 32h12m40 0h12 M0 0l17.9 17.9M64 0 46.1 17.9M0 64l17.9-17.9M64 64 46.1 46.1'/%3E%3C/svg%3E"), linear-gradient(transparent, #000 30%, #000 70%, transparent);
+@@ -441,6 +441,7 @@ input[type="color"]::-moz-color-swatch { border: 0; border-radius: 7px; }
+ .switch input:disabled, .check-label input:disabled { opacity: 0.5; }
+ .check-label { font-size: 0.86rem; }
+ .check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; padding-top: 10px; }
++.check-grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ .check-grid:disabled { opacity: 0.55; }
+ .inline-checks { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+ 
+@@ -490,8 +491,73 @@ details[open] > summary::before { transform: rotate(45deg); }
+ .location-controls .field { flex: 1; }
+ #city-field .field input { height: 46px; }
+ 
++/* ── Timetable ───────────────────────────────────────────────────────────── */
++.timetable { border-top: 1px solid var(--line); background: var(--bg-2); }
++.tt-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
++.tt-card { border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-1); overflow: hidden; }
++.tt-bar { display: flex; align-items: center; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
++.tt-bar h3 { font-size: 1.7rem; flex: 1; text-align: center; display: flex; flex-direction: column; line-height: 1.05; }
++.tt-bar h3 small { font: 500 0.82rem/1.3 var(--sans); color: var(--muted); letter-spacing: 0; margin-top: 4px; }
++.tt-bar #tt-today { order: 3; }
++.tt-scroll { overflow: auto; max-height: 720px; }
++.tt-scroll:focus-visible { outline-offset: -2px; }
++.tt-table, .val-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.88rem; }
++.tt-table th, .tt-table td, .val-table th, .val-table td { padding: 9px 12px; text-align: end; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); white-space: nowrap; }
++.tt-table thead th, .val-table thead th {
++  position: sticky; top: 0; z-index: 1; background: var(--surface); font: 650 0.7rem/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-text);
++  border-bottom: 1px solid var(--line-strong);
++}
++.tt-table th:first-child, .tt-table td:first-child, .val-table th:first-child { text-align: start; }
++.tt-table tbody th { font-weight: 500; text-align: start; }
++.tt-table td { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.86rem; }
++.tt-table .tt-day { display: flex; align-items: baseline; gap: 10px; }
++.tt-table .tt-num { font: 400 1.25rem/1 var(--serif); min-width: 1.4em; }
++.tt-table .tt-wd { font-size: 0.78rem; color: var(--muted); min-width: 2.4em; }
++.tt-table .hijri-col { text-align: start; font: 500 0.8rem/1.2 var(--sans); color: var(--muted); }
++.tt-table thead .hijri-col { font: 650 0.7rem/1.2 var(--sans); color: var(--gold-text); }
++.tt-table td.minor { color: var(--muted); }
++.tt-table tr.past { opacity: 0.6; }
++.tt-table tr.friday th .tt-wd { color: var(--iznik); font-weight: 650; }
++:root[data-theme="dark"] .tt-table tr.friday th .tt-wd { color: var(--gold-soft); }
++.tt-table tr.friday td.dhuhr { color: var(--iznik); font-weight: 600; }
++:root[data-theme="dark"] .tt-table tr.friday td.dhuhr { color: var(--gold-soft); }
++.tt-table tr.today { background: color-mix(in srgb, var(--gold-soft) 18%, transparent); }
++.tt-table tr.today th { box-shadow: inset 3px 0 var(--gold); }
++.tt-table tr.today .tt-num { color: var(--gold-text); }
++.tt-table tr:hover td, .tt-table tr:hover th { background: color-mix(in srgb, var(--sky-300) 10%, transparent); }
++.tt-badge { font: 650 0.6rem/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 6px; border-radius: 999px; border: 1px solid currentColor; color: var(--gold-text); }
++.tt-print-note { display: none; }
++.tt-aside { display: flex; flex-direction: column; gap: 18px; }
++.aside-card { border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-1); padding: 22px; display: flex; flex-direction: column; gap: 14px; }
++.aside-card h3 { font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
++.aside-card h3 i { color: var(--gold-text); font-size: 1.1rem; }
+ .dl-row { display: flex; flex-wrap: wrap; gap: 8px; }
+ .dl-row.end { justify-content: flex-end; }
++.ics-form { display: flex; flex-direction: column; gap: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
++.ics-form .primary { align-self: flex-start; }
++.ics-form .check-grid { padding-top: 0; }
++
++/* ── Under the hood ──────────────────────────────────────────────────────── */
++.engineering { background: var(--bg); }
++.pipeline { list-style: none; padding: 0; margin-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 0; }
++.pipeline li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); position: relative; margin-inline-end: 34px; min-width: 130px; }
++.pipeline li:not(:last-child)::after { content: ""; position: absolute; right: -28px; top: 50%; width: 22px; height: 1px; background: var(--gold); }
++.pipeline li:not(:last-child)::before { content: ""; position: absolute; right: -29px; top: calc(50% - 3px); width: 6px; height: 6px; border-top: 1px solid var(--gold); border-right: 1px solid var(--gold); transform: rotate(45deg); }
++.pipeline li:last-child { margin-inline-end: 0; }
++.pl-k { font: 500 0.86rem/1.2 var(--mono); }
++.pl-v { font-size: 0.74rem; color: var(--muted); }
++.pl-v code { font-size: 0.95em; padding: 0 0.25em; }
++.eng-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
++.eng-card { padding: 26px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-1); }
++.eng-card > i { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: var(--gold-text); background: color-mix(in srgb, var(--gold-soft) 18%, transparent); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); font-size: 1.15rem; }
++.eng-card h3 { font-size: 1.45rem; margin: 16px 0 8px; line-height: 1.15; }
++.eng-card p { font-size: 0.9rem; color: var(--muted); }
++.validation { margin-top: 34px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
++.validation h3 { font-size: 1.35rem; margin-bottom: 12px; }
++.val-table td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
++.val-table tbody th { font-weight: 500; }
++.validation .note { margin-top: 12px; }
++
+ /* ── Footer ──────────────────────────────────────────────────────────────── */
+ .site-footer { background: var(--footer-bg); color: var(--footer-ink); position: relative; }
+ .footer-band {
+@@ -560,11 +626,14 @@ dialog form { display: flex; flex-direction: column; gap: 16px; }
+ @media (max-width: 1180px) {
+   .gallery { grid-template-columns: repeat(5, minmax(200px, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 4px 18px; margin-inline: -4px; }
+   .style-card { scroll-snap-align: start; }
++  .eng-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ }
+ @media (max-width: 1080px) {
+   .editor { grid-template-columns: 1fr; }
+   .stage { position: static; }
+   .device-well { max-height: none; }
++  .tt-layout { grid-template-columns: 1fr; }
++  .tt-aside { display: grid; grid-template-columns: 1fr 1fr; }
+   .site-nav a { padding: 8px 10px; }
+ }
+ @media (max-width: 900px) {
+@@ -608,6 +677,14 @@ dialog form { display: flex; flex-direction: column; gap: 16px; }
+   .scene-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+   .offsets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+   .upload { grid-template-columns: 1fr; }
++  .tt-aside { grid-template-columns: 1fr; }
++  .tt-table th, .tt-table td { padding: 8px 8px; }
++  .tt-table .hijri-col { display: none; }
++  .eng-grid { grid-template-columns: 1fr; }
++  .pipeline { flex-direction: column; align-items: stretch; gap: 22px; }
++  .pipeline li { margin: 0; }
++  .pipeline li:not(:last-child)::after { right: auto; left: 50%; top: auto; bottom: -18px; width: 1px; height: 14px; }
++  .pipeline li:not(:last-child)::before { right: auto; left: calc(50% - 3px); top: auto; bottom: -19px; transform: rotate(135deg); }
+   .footer-inner { grid-template-columns: 1fr; gap: 28px; }
+   .share-body { grid-template-columns: 1fr; justify-items: center; }
+   .share-side { width: 100%; }
+@@ -618,3 +695,33 @@ dialog form { display: flex; flex-direction: column; gap: 16px; }
+   :root { scroll-behavior: auto; }
+   *, *::before, *::after { animation: none !important; transition: none !important; }
+ }
++
++/* ── Print: the monthly timetable only ───────────────────────────────────── */
++@media print {
++  @page { margin: 12mm; }
++  :root, :root[data-theme="dark"] {
++    --bg: #fff; --bg-2: #fff; --surface: #fff; --ink: #111; --muted: #444; --line: #bbb; --line-strong: #888;
++    --gold-text: #6a4a1a; --gold: #8a6a2a; --iznik: #1f5a5e; color-scheme: light;
++  }
++  body { background: #fff; }
++  body > :not(main), main > :not(#timetable), .tt-aside, .tt-bar button, #timetable .section-head .eyebrow,
++  .skip-link, .toast, .pattern-layer { display: none !important; }
++  #timetable { padding: 0; background: #fff; border: 0; }
++  #timetable::before { display: none; }
++  #timetable > * { width: 100%; }
++  #timetable .section-head { margin: 0 0 6mm; text-align: start; max-width: none; }
++  #timetable .section-head h2 { font-size: 20pt; }
++  #timetable .section-head p { font-size: 9pt; margin-top: 2mm; }
++  .tt-layout { display: block; }
++  .tt-card { border: 0; box-shadow: none; border-radius: 0; }
++  .tt-bar { padding: 0 0 3mm; border-bottom: 1px solid #888; }
++  .tt-bar h3 { text-align: start; font-size: 15pt; }
++  .tt-scroll { max-height: none; overflow: visible; }
++  .tt-table { font-size: 8.5pt; }
++  .tt-table th, .tt-table td { padding: 1.2mm 2mm; }
++  .tt-table thead th { position: static; color: #000; }
++  .tt-table tr.past { opacity: 1; }
++  .tt-table tr.today { background: #f2ead8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
++  .tt-table .hijri-col { display: table-cell; }
++  .tt-print-note { display: block; font-size: 8pt; color: #555; margin-top: 4mm; }
++}
+diff --git b/studio.js a/studio.js
+index a6cdc69..973d464 100644
+--- b/studio.js
++++ a/studio.js
+@@ -1,6 +1,6 @@
+ // Miqat studio core: owns the editable config, binds the settings form, mounts the live
+ // preview and exposes a tiny event API (window.MiqatStudio) for the feature modules in
+-// studio/*.js (scrubber, gallery, share, PNG export, PWA).
++// studio/*.js (scrubber, gallery, timetable, share, PNG export, notifications, PWA).
+ (() => {
+   const $ = (selector, root = document) => root.querySelector(selector);
+   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+diff --git b/studio/notify.js a/studio/notify.js
+new file mode 100644
+index 0000000..de5c92f
+--- /dev/null
++++ a/studio/notify.js
+@@ -0,0 +1,118 @@
++// Opt-in prayer alerts. Times are computed on-device and checked every 20 s while the studio
++// (or the installed PWA) is open; notifications go through the service worker registration
++// when there is one (required on Android), otherwise through `new Notification`.
++// There is no push server, so nothing fires once every Miqat window is closed — the UI
++// says so and points to the .ics calendar export for that case.
++(() => {
++  const studio = window.MiqatStudio;
++  const E = window.MiqatEngine;
++  const $ = (id) => document.getElementById(id);
++  const toggle = $("notify-enabled"), before = $("notify-before"), status = $("notify-status"), test = $("notify-test");
++  if (!studio || !toggle) return;
++  const KEY = "miqat.notify.v1";
++  const supported = "Notification" in window;
++  let settings = { enabled: false, before: 0 };
++  try { settings = { ...settings, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
++  const fired = new Set();
++  let queue = [];
++
++  function save() {
++    try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch {}
++  }
++  const fmt = () => new Intl.DateTimeFormat(studio.config.format === "12" ? "en-US" : "en-GB", {
++    timeZone: studio.config.timezone, hour: studio.config.format === "12" ? "numeric" : "2-digit", minute: "2-digit", hour12: studio.config.format === "12",
++  });
++
++  function plan() {
++    queue = [];
++    if (!settings.enabled || !supported || Notification.permission !== "granted") return describe();
++    const config = studio.config;
++    const now = Date.now();
++    try {
++      const schedule = E.calculateSchedule(config, now);
++      for (const prayer of schedule.prayers) {
++        const at = prayer.time - settings.before * 60000;
++        if (prayer.time > now - 60000 && at < now + 26 * 3600000) queue.push({ ...prayer, at, id: `${prayer.name}@${prayer.time}` });
++      }
++    } catch {}
++    describe();
++  }
++  function describe() {
++    toggle.checked = settings.enabled && supported && Notification.permission === "granted";
++    before.value = String(settings.before);
++    before.disabled = !toggle.checked;
++    test.disabled = !supported || Notification.permission === "denied";
++    if (!supported) return (status.textContent = "This browser does not support notifications.");
++    if (Notification.permission === "denied") return (status.textContent = "Notifications are blocked for this site. Allow them in your browser’s site settings to use alerts.");
++    if (!toggle.checked) return (status.textContent = "");
++    const next = queue.find((item) => item.at > Date.now() && !fired.has(item.id));
++    status.textContent = next
++      ? `Next alert: ${next.name} at ${fmt().format(next.at)}${settings.before ? ` (${settings.before} min before ${fmt().format(next.time)})` : ""}. Keep this tab or the app open.`
++      : "Alerts are on.";
++  }
++
++  async function show(title, body, tag) {
++    const options = { body, tag, icon: "brand.svg", badge: "brand.svg", renotify: true, data: { url: location.href.split("#")[0] } };
++    try {
++      const registration = await navigator.serviceWorker?.getRegistration?.();
++      if (registration) return await registration.showNotification(title, options);
++    } catch {}
++    try {
++      new Notification(title, options);
++    } catch {
++      status.textContent = "This browser only shows notifications from an installed app.";
++    }
++  }
++
++  function check() {
++    if (!toggle.checked) return;
++    const now = Date.now();
++    for (const item of queue) {
++      if (fired.has(item.id) || item.at > now) continue;
++      fired.add(item.id);
++      if (now - item.at > 5 * 60000) continue; // missed while asleep — don't alert late
++      const place = studio.config.location.split(",")[0];
++      const time = fmt().format(item.time);
++      const friday = item.name === "Dhuhr" && studio.config.fridayMode &&
++        new Intl.DateTimeFormat("en", { timeZone: studio.config.timezone, weekday: "short" }).format(item.time) === "Fri";
++      const name = friday ? "Jumu’ah" : item.name;
++      show(settings.before ? `${name} in ${settings.before} minutes` : `${name} — ${time}`,
++        settings.before ? `${name} begins at ${time} · ${place}` : `It is time for ${name} · ${place}`, item.id);
++    }
++    if (queue.length && queue.every((item) => fired.has(item.id) || item.at < now)) plan();
++    describe();
++  }
++
++  toggle.addEventListener("change", async () => {
++    if (!supported) return describe();
++    if (toggle.checked && Notification.permission !== "granted") {
++      const result = await Notification.requestPermission();
++      if (result !== "granted") {
++        settings.enabled = false;
++        save();
++        return describe();
++      }
++    }
++    settings.enabled = toggle.checked;
++    save();
++    plan();
++  });
++  before.addEventListener("change", () => {
++    settings.before = Number(before.value);
++    save();
++    fired.clear();
++    plan();
++  });
++  test.addEventListener("click", async () => {
++    if (!supported) return;
++    if (Notification.permission !== "granted" && (await Notification.requestPermission()) !== "granted") return describe();
++    show("Miqat test alert", `Alerts will arrive like this for ${studio.config.location.split(",")[0]}.`, "miqat-test");
++    describe();
++  });
++
++  studio.onChange((_, reason) => reason !== "scrub" && plan());
++  document.addEventListener("visibilitychange", check);
++  setInterval(check, 20000);
++  setInterval(plan, 3600000);
++  plan();
++})();
+diff --git b/studio/timetable.js a/studio/timetable.js
+new file mode 100644
+index 0000000..72a5d25
+--- /dev/null
++++ a/studio/timetable.js
+@@ -0,0 +1,163 @@
++// Monthly timetable: MiqatEngine.buildTimetable rows rendered as an accessible table with
++// month navigation, today/Friday highlighting, a print stylesheet and CSV / ICS downloads.
++(() => {
++  const studio = window.MiqatStudio;
++  const E = window.MiqatEngine;
++  const $ = (id) => document.getElementById(id);
++  const table = $("tt-table");
++  if (!studio || !table) return;
++  const EVENTS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha", "Midnight"];
++  const MINOR = new Set(["Sunrise", "Midnight"]);
++  const HIJRI_MONTHS = ["Muharram", "Safar", "Rabi‘ I", "Rabi‘ II", "Jumada I", "Jumada II", "Rajab", "Sha‘ban", "Ramadan", "Shawwal", "Dhu al-Qa‘dah", "Dhu al-Hijjah"];
++  const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
++  let year, month, rows = [];
++
++  function todayParts(config) {
++    const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: config.timezone, year: "numeric", month: "2-digit", day: "2-digit" })
++      .formatToParts(Date.now()).map((x) => [x.type, x.value]));
++    return { year: Number(p.year), month: Number(p.month), iso: `${p.year}-${p.month}-${p.day}` };
++  }
++
++  /** Fallback when the engine predates buildTimetable: stitch schedules together. */
++  function fallbackRows(config, y, m) {
++    const days = new Map();
++    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
++    for (let d = 1; d <= last + 3; d += 5) {
++      const schedule = E.calculateSchedule(config, Date.UTC(y, m - 1, Math.min(d, last), 12));
++      for (const day of schedule.days) days.set(day.civilDay, day);
++    }
++    return Array.from({ length: last }, (_, i) => {
++      const key = Date.UTC(y, m - 1, i + 1);
++      const day = days.get(key);
++      const times = Object.fromEntries(EVENTS.map((name) => [name, name === "Midnight" ? day?.midnight ?? null : day?.times?.[name] ?? null]));
++      return { date: new Date(key).toISOString().slice(0, 10), weekday: new Date(key).getUTCDay(), hijri: null, times };
++    });
++  }
++
++  function render() {
++    const config = studio.config;
++    try {
++      rows = typeof E.buildTimetable === "function" ? E.buildTimetable(config, year, month) : fallbackRows(config, year, month);
++    } catch (error) {
++      console.error(error);
++      rows = [];
++    }
++    const today = todayParts(config).iso;
++    const fmt = new Intl.DateTimeFormat(config.format === "12" ? "en-US" : "en-GB", {
++      timeZone: config.timezone, hour: config.format === "12" ? "numeric" : "2-digit", minute: "2-digit", hour12: config.format === "12",
++    });
++    const monthName = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(Date.UTC(year, month - 1, 1));
++    const hijriSpan = (() => {
++      const first = rows.find((r) => r.hijri)?.hijri, last = [...rows].reverse().find((r) => r.hijri)?.hijri;
++      if (!first || !last) return "";
++      const a = HIJRI_MONTHS[first.month - 1], b = HIJRI_MONTHS[last.month - 1];
++      return a === b ? `${a} ${first.year} AH` : `${a}${first.year !== last.year ? " " + first.year : ""} – ${b} ${last.year} AH`;
++    })();
++    const methodLabel = document.querySelector(`[data-field="method"] option[value="${config.method}"]`)?.textContent ?? config.method;
++    $("tt-month").innerHTML = "";
++    $("tt-month").append(monthName);
++    const small = document.createElement("small");
++    small.textContent = hijriSpan;
++    $("tt-month").append(small);
++    $("tt-subtitle").textContent = `${config.location} · ${methodLabel} · ${config.school === 1 ? "Hanafi" : "Standard"} Asr · times in ${config.timezone}`;
++    $("tt-caption").textContent = `Prayer times for ${monthName}, ${config.location}`;
++
++    const head = document.createElement("tr");
++    head.innerHTML = `<th scope="col">Day</th><th scope="col" class="hijri-col">Hijri</th>` + EVENTS.map((name) => `<th scope="col">${name}</th>`).join("");
++    table.tHead.replaceChildren(head);
++    const body = document.createDocumentFragment();
++    for (const row of rows) {
++      const tr = document.createElement("tr");
++      const isFriday = row.weekday === 5;
++      if (row.date === today) tr.className = "today";
++      else if (row.date < today) tr.className = "past";
++      if (isFriday) tr.classList.add("friday");
++      const th = document.createElement("th");
++      th.scope = "row";
++      const day = Number(row.date.slice(8));
++      const hijri = row.hijri ? `${row.hijri.day}${row.hijri.day === 1 || row === rows[0] ? " " + HIJRI_MONTHS[row.hijri.month - 1] : ""}` : "";
++      th.innerHTML = `<span class="tt-day"><span class="tt-num">${day}</span><span class="tt-wd">${WEEKDAYS[row.weekday]}</span>${row.date === today ? '<span class="tt-badge">Today</span>' : ""}</span>`;
++      if (row.date === today) tr.setAttribute("aria-current", "date");
++      const hijriCell = document.createElement("td");
++      hijriCell.className = "hijri-col";
++      hijriCell.textContent = hijri;
++      tr.append(th, hijriCell);
++      for (const name of EVENTS) {
++        const td = document.createElement("td");
++        const time = row.times[name];
++        td.textContent = time == null ? "—" : fmt.format(time);
++        if (MINOR.has(name)) td.className = "minor";
++        if (name === "Dhuhr") {
++          td.classList.add("dhuhr");
++          if (isFriday && config.fridayMode) td.title = "Jumu‘ah";
++        }
++        tr.append(td);
++      }
++      body.append(tr);
++    }
++    table.tBodies[0].replaceChildren(body);
++    const todayRow = table.querySelector("tr.today");
++    if (todayRow) {
++      const scroller = table.closest(".tt-scroll");
++      scroller.scrollTop = Math.max(0, todayRow.offsetTop - scroller.clientHeight / 3);
++    }
++  }
++
++  function shift(delta) {
++    month += delta;
++    if (month < 1) { month = 12; year--; }
++    if (month > 12) { month = 1; year++; }
++    render();
++  }
++  function goToday() {
++    ({ year, month } = todayParts(studio.config));
++    render();
++  }
++  $("tt-prev").onclick = () => shift(-1);
++  $("tt-next").onclick = () => shift(1);
++  $("tt-today").onclick = goToday;
++  $("tt-print").onclick = () => window.print();
++
++  const slug = () => studio.config.location.split(",")[0].toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "miqat";
++  const stamp = () => `${year}-${String(month).padStart(2, "0")}`;
++  $("tt-csv").onclick = () => {
++    if (typeof E.timetableToCSV !== "function") return studio.toast("CSV export needs a newer engine build.");
++    const csv = E.timetableToCSV(rows, studio.config, { language: studio.config.rightLanguage === "ar" ? "ar" : "en", bom: true });
++    MiqatExport.save(new Blob([csv], { type: "text/csv;charset=utf-8" }), `miqat-${slug()}-${stamp()}.csv`);
++    studio.toast("Timetable CSV downloaded.");
++  };
++
++  // ICS options.
++  const icsPrayers = $("ics-prayers");
++  for (const name of ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"]) {
++    const label = document.createElement("label");
++    label.className = "check-label";
++    label.innerHTML = `<input type="checkbox" value="${name}" ${name === "Sunrise" ? "" : "checked"} />${name}`;
++    icsPrayers.append(label);
++  }
++  $("ics-form").addEventListener("submit", (event) => {
++    event.preventDefault();
++    if (typeof E.timetableToICS !== "function") return studio.toast("Calendar export needs a newer engine build.");
++    const prayers = [...icsPrayers.querySelectorAll("input:checked")].map((input) => input.value);
++    if (!prayers.length) return studio.toast("Choose at least one prayer for the calendar.");
++    const alarm = $("ics-alarm").value;
++    const ics = E.timetableToICS(rows, studio.config, {
++      prayers,
++      alarmMinutes: alarm === "" ? null : Number(alarm),
++      durationMinutes: Number($("ics-duration").value),
++      language: studio.config.rightLanguage === "ar" ? "ar" : "en",
++    });
++    MiqatExport.save(new Blob([ics], { type: "text/calendar;charset=utf-8" }), `miqat-${slug()}-${stamp()}.ics`);
++    studio.toast(`Calendar for ${stamp()} downloaded — ${rows.length * prayers.length} events.`);
++  });
++
++  let timer, key = "";
++  studio.onChange((config, reason) => {
++    const next = JSON.stringify([config.latitude, config.longitude, config.timezone, config.method, config.school, config.highLatitude,
++      config.polarFallback, config.adjustments, config.format, config.midnight, config.hijriCalendar, config.hijriCorrection, config.fridayMode, config.location]);
++    if (next === key) return;
++    key = next;
++    clearTimeout(timer);
++    timer = setTimeout(year ? render : goToday, reason === "init" ? 0 : 200);
++  });
++})();
+diff --git b/sw.js a/sw.js
+index f23502d..80aaf23 100644
+--- b/sw.js
++++ a/sw.js
+@@ -53,3 +53,14 @@ self.addEventListener("fetch", (event) => {
+ self.addEventListener("message", (event) => {
+   if (event.data === "skip-waiting") self.skipWaiting();
+ });
++
++// Focus (or open) the studio when a prayer notification is clicked.
++self.addEventListener("notificationclick", (event) => {
++  event.notification.close();
++  event.waitUntil(
++    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
++      const client = clients.find((c) => "focus" in c);
++      return client ? client.focus() : self.clients.openWindow("./");
++    }),
++  );
++});

@@ -1,275 +1,334 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#f7f1e6" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#89b5ce" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#080305" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
-      content="Customize and download a live desktop wallpaper with local prayer times, a countdown, and the Hijri date."
+      content="Miqat — a live desktop wallpaper with on-device prayer times, the Hijri date and a quiet countdown, drawn in the geometry of Ottoman tilework. Customise it in the studio and take it anywhere."
     />
+    <meta property="og:title" content="Miqat — Prayer wallpaper studio" />
+    <meta property="og:description" content="Live prayer-times wallpaper with on-device calculation, Ottoman-inspired geometry and an offline studio." />
+    <meta property="og:type" content="website" />
+    <!-- @og-image -->
     <title>Miqat — Prayer wallpaper studio</title>
-    <link rel="icon" href="brand.svg" />
+    <script>
+      // Apply the saved or system theme before first paint (no flash).
+      (function () {
+        var theme;
+        try { theme = localStorage.getItem("miqat.theme"); } catch (e) {}
+        if (theme !== "light" && theme !== "dark")
+          theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.add("js");
+        // The web app manifest only makes sense (and only loads without CORS errors) over http(s).
+        if (/^https?:$/.test(location.protocol)) {
+          var manifest = document.createElement("link");
+          manifest.rel = "manifest";
+          manifest.href = "manifest.webmanifest";
+          document.head.appendChild(manifest);
+        }
+      })();
+    </script>
+    <link rel="icon" href="brand.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="brand.svg" />
     <link rel="stylesheet" href="fonts.css" />
     <link rel="stylesheet" href="wallpaper.css" />
     <link rel="stylesheet" href="studio.css" />
   </head>
   <body>
+    <canvas class="site-field" aria-hidden="true"></canvas>
+    <a class="skip-link" href="#studio">Skip to the studio</a>
     <header class="site-header">
       <div class="header-inner">
-        <a class="brand" href="#studio" aria-label="Miqat studio"
-          ><img src="brand.svg" width="33" height="33" alt="" /><span>Miqat</span></a
-        ><span class="brand-divider"></span><span class="brand-desc">Wallpaper studio</span>
-        <nav aria-label="Main">
-          <a href="#settings"><i data-icon="sliders"></i>Customize</a
-          ><button id="guide-open"><i data-icon="book"></i>Setup guide</button>
+        <a class="brand" href="#top" aria-label="Miqat, back to top">
+          <img src="brand.svg" width="34" height="34" alt="" />
+          <span class="brand-word">Miqat</span>
+          <span class="brand-ar" lang="ar" aria-hidden="true">ميقات</span>
+        </a>
+        <nav class="site-nav" aria-label="Sections">
+          <a href="#styles">Styles</a>
+          <a href="#studio">Studio</a>
         </nav>
-      </div>
-    </header>
-    <main id="studio">
-      <section class="intro">
-        <div>
-          <h1>Prayer wallpaper</h1>
-          <p>Live prayer times, a countdown, and the Hijri date on your desktop.</p>
-        </div>
-        <button class="primary" id="download">
-          <i data-icon="download"></i>Download wallpaper
-        </button>
-      </section>
-      <section class="wallpaper" id="preview" aria-label="Live wallpaper preview">
-        <div class="preview-toolbar">
-          <span class="live-label" role="status" aria-label="Live preview"><b></b><span class="live-preview-label" aria-hidden="true">Live preview</span><span class="live-short-label" aria-hidden="true">Live</span></span
-          ><button id="fullscreen" title="Full screen" aria-label="Full screen">
-            <i data-icon="expand"></i>
+        <div class="header-actions">
+          <button type="button" class="ghost-btn" id="install" aria-label="Install app" hidden>
+            <i data-icon="install"></i><span>Install app</span>
+          </button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch to dark theme" title="Switch theme">
+            <i data-icon="moon" class="theme-moon"></i><i data-icon="sun" class="theme-sun"></i>
+          </button>
+          <button type="button" class="primary small" data-action="download" aria-label="Download wallpaper">
+            <i data-icon="download"></i><span>Download</span>
           </button>
         </div>
-      </section>
-      <section class="settings" id="settings" aria-labelledby="configuration">
-        <div class="settings-heading">
-          <h2 id="configuration">Customize wallpaper</h2>
-          <div class="actions">
-            <button id="reset"><i data-icon="reset"></i>Reset</button
-            ><button id="export"><i data-icon="braces"></i>Export config</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- ── Hero ─────────────────────────────────────────────────────────── -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <h1 id="hero-title">Remember Me, and I will remember you.</h1>
+            <p class="verse-source">Al-Baqarah 2:152</p>
+            <p class="lede">A little mindfulness goes a long way: A live wallpaper that tracks prayer times for you.</p>
+            <div class="hero-cta">
+              <a class="primary" href="#studio"><i data-icon="sliders"></i>Open studio</a>
+              <button type="button" class="secondary" data-action="download"><i data-icon="download"></i>Download wallpaper</button>
+            </div>
+            <div class="next-chip" id="next-chip" role="status" aria-live="polite">
+              <span class="chip-dot" aria-hidden="true"></span>
+              <span class="chip-text">Calculating today’s prayers…</span>
+            </div>
           </div>
+          <figure class="hero-window" aria-label="Animated sky for the current prayer time">
+            <img id="hero-skyline" src="studio/mosque-silhouette.svg" alt="" hidden />
+            <canvas class="hero-arch" aria-hidden="true"></canvas>
+            <figcaption class="hero-phase" id="hero-phase"></figcaption>
+          </figure>
         </div>
-        <div class="settings-box">
-          <div class="tabs" role="tablist" aria-label="Configuration categories">
-            <button
-              id="tab-appearance"
-              role="tab"
-              aria-selected="true"
-              aria-controls="appearance"
-              tabindex="0"
-            >
-              <i data-icon="palette"></i>Appearance</button
-            ><button
-              id="tab-location"
-              role="tab"
-              aria-selected="false"
-              aria-controls="location-panel"
-              tabindex="-1"
-            >
-              <i data-icon="pin"></i>Location &amp; time</button
-            ><button
-              id="tab-prayers"
-              role="tab"
-              aria-selected="false"
-              aria-controls="prayers"
-              tabindex="-1"
-            >
-              <i data-icon="clock"></i>Prayer settings
-            </button><button
-              id="tab-calendar"
-              role="tab"
-              aria-selected="false"
-              aria-controls="calendar"
-              tabindex="-1"
-            >
-              <i data-icon="calendar"></i>Hijri calendar
-            </button>
-          </div>
-          <div class="panel" role="tabpanel" id="appearance" aria-labelledby="tab-appearance">
-            <fieldset class="background-setting">
-              <legend>Background</legend>
-              <div class="scene-options">
-                <label class="scene-choice">
-                  <input type="radio" name="background" value="courtyard" data-field="background" />
-                  <span class="scene-thumb courtyard-thumb" aria-hidden="true"></span>
-                  <span>Ottoman courtyard</span>
-                </label>
-                <label class="scene-choice">
-                  <input type="radio" name="background" value="adaptive-local" data-field="background" />
-                  <span class="scene-thumb gradient-thumb" aria-hidden="true"></span>
-                  <span>Adaptive colors</span>
-                </label>
-                <label class="scene-choice">
-                  <input type="radio" name="background" value="adaptive" data-field="background" />
-                  <span class="scene-thumb adaptive-thumb" aria-hidden="true"></span>
-                  <span>Online landscapes</span>
-                </label>
-                <label class="scene-choice">
-                  <input type="radio" name="background" value="black" data-field="background" />
-                  <span class="scene-thumb black-thumb" aria-hidden="true"></span>
-                  <span>Solid black</span>
-                </label>
+        <p class="hero-credit" id="hero-credit" hidden></p>
+      </section>
+
+      <!-- ── Style gallery ────────────────────────────────────────────────── -->
+      <section class="band styles" id="styles" aria-labelledby="styles-title">
+        <header class="section-head">
+          <h2 id="styles-title">Wallpaper styles</h2>
+        </header>
+        <div class="gallery" id="gallery" role="group" aria-labelledby="styles-title"></div>
+      </section>
+
+      <!-- ── Studio / editor ──────────────────────────────────────────────── -->
+      <section class="band studio" id="studio" aria-labelledby="studio-title">
+        <header class="section-head">
+          <h2 id="studio-title">Studio</h2>
+          <p>Change the settings to update the preview. Drag the slider to see the wallpaper at different times of day.</p>
+        </header>
+        <div class="editor">
+          <div class="stage" aria-label="Preview">
+            <div class="stage-bar">
+              <div class="segmented" role="radiogroup" aria-label="Preview device">
+                <label><input type="radio" name="device" value="desktop" checked /><span><i data-icon="monitor"></i>Desktop</span></label>
+                <label><input type="radio" name="device" value="ultrawide" /><span><i data-icon="ultrawide"></i>Ultrawide</span></label>
+                <label><input type="radio" name="device" value="phone" /><span><i data-icon="phone"></i>Phone</span></label>
               </div>
-            </fieldset>
-            <div class="form-grid render-options">
-              <div class="display-mode-setting">
-                <label class="field">Display mode<select id="render-mode">
+              <span class="live-label" id="live-label"><b aria-hidden="true"></b><span>Live</span></span>
+              <button type="button" class="icon-btn" id="fullscreen" aria-label="Full screen" title="Full screen"><i data-icon="expand"></i></button>
+            </div>
+            <div class="device-well">
+              <div class="device" id="device" data-device="desktop">
+                <section class="wallpaper" id="preview" aria-label="Live wallpaper preview"></section>
+              </div>
+            </div>
+            <div class="scrubber" id="scrubber" aria-label="Time travel">
+              <div class="scrub-head">
+                <button type="button" class="icon-btn" id="scrub-play" aria-label="Play the day" title="Play"><i data-icon="play"></i></button>
+                <div class="scrub-readout">
+                  <output id="scrub-time" class="scrub-time">--:--</output>
+                  <span id="scrub-date" class="scrub-date"></span>
+                </div>
+                <div class="scrub-controls">
+                  <button type="button" class="icon-btn small" id="scrub-prev" aria-label="Previous day" title="Previous day"><i data-icon="chevron-left"></i></button>
+                  <button type="button" class="icon-btn small" id="scrub-next" aria-label="Next day" title="Next day"><i data-icon="chevron-right"></i></button>
+                  <label class="speed"><span class="sr-only">Playback speed</span>
+                    <select id="scrub-speed">
+                      <option value="60">1 min/s</option>
+                      <option value="600" selected>10 min/s</option>
+                      <option value="1800">30 min/s</option>
+                      <option value="3600">1 h/s</option>
+                    </select>
+                  </label>
+                  <button type="button" class="ghost-btn small" id="scrub-now" aria-pressed="true">Now</button>
+                </div>
+              </div>
+              <div class="scrub-track">
+                <div class="scrub-sky" id="scrub-sky" aria-hidden="true"></div>
+                <div class="scrub-marks" id="scrub-marks" aria-hidden="true"></div>
+                <input type="range" id="scrub-range" min="0" max="1439" step="1" value="0" aria-label="Time of day" />
+              </div>
+              <div class="scrub-legend" aria-hidden="true">
+                <span><i class="lg-prayer"></i>Prayer</span><span><i class="lg-sun"></i>Sunrise · sunset</span><span><i class="lg-avoid"></i>Avoid prayer</span>
+              </div>
+            </div>
+            <div class="stage-actions">
+              <button type="button" class="primary" data-action="download"><i data-icon="download"></i>Download ZIP</button>
+              <button type="button" class="secondary" id="png-open"><i data-icon="image"></i>Save as image</button>
+              <button type="button" class="secondary" id="share-open"><i data-icon="share"></i>Share</button>
+              <button type="button" class="ghost-btn" id="guide-open"><i data-icon="book"></i>Setup guide</button>
+            </div>
+          </div>
+
+          <div class="settings" id="settings">
+            <div class="settings-heading">
+              <h3>Settings</h3>
+              <div class="actions">
+                <button type="button" class="ghost-btn small" id="export"><i data-icon="braces"></i>Export config.js</button>
+                <button type="button" class="ghost-btn small" id="reset"><i data-icon="reset"></i>Reset</button>
+              </div>
+            </div>
+            <div class="tabs" role="tablist" aria-label="Settings categories">
+              <button type="button" id="tab-look" role="tab" aria-selected="true" aria-controls="panel-look" tabindex="0"><i data-icon="palette"></i>Look</button>
+              <button type="button" id="tab-scene" role="tab" aria-selected="false" aria-controls="panel-scene" tabindex="-1"><i data-icon="mountain"></i>Scene</button>
+              <button type="button" id="tab-place" role="tab" aria-selected="false" aria-controls="panel-place" tabindex="-1"><i data-icon="pin"></i>Place</button>
+              <button type="button" id="tab-prayers" role="tab" aria-selected="false" aria-controls="panel-prayers" tabindex="-1"><i data-icon="clock"></i>Prayers</button>
+              <button type="button" id="tab-hijri" role="tab" aria-selected="false" aria-controls="panel-hijri" tabindex="-1"><i data-icon="moon"></i>Hijri</button>
+            </div>
+
+            <!-- Look -->
+            <div class="panel" role="tabpanel" id="panel-look" aria-labelledby="tab-look">
+              <div class="form-grid two">
+                <label class="field">Aesthetic<select id="aesthetic" data-field="appearance.aesthetic"></select></label>
+                <label class="field" data-control="layout">Layout<select id="wall-layout" data-field="layout.template"></select></label>
+                <label class="field" data-control="displayMode">Display mode<select id="render-mode" data-field="appearance.mode">
                   <option value="dot">LED dots</option>
                   <option value="vector">Clean vector</option>
                 </select></label>
-                <details class="led-elements">
-                  <summary>LED elements</summary>
-                  <fieldset id="led-elements" aria-label="Elements rendered as LED dots"></fieldset>
-                </details>
-              </div>
-              <label class="field">LED preset<select id="led-preset"></select></label>
-              <label class="field">Layout<select id="wall-layout"></select></label>
-            </div>
-            <div class="appearance-grid">
-              <label class="field"
-                >Wallpaper font<select data-field="font">
-                  <option value="mono">Monospace</option>
+                <label class="field" data-control="ledPreset">LED preset<select id="led-preset"></select></label>
+                <label class="field" data-control="font">Wallpaper font<select data-field="font">
+                  <option value="mono">Miqat Mono</option>
                   <option value="sans">DM Sans</option>
                   <option value="serif">Instrument Serif</option>
-                </select></label
-              >
-              <label class="field range-field"
-                ><span>Display scale <output id="scale-output">100%</output></span
-                ><input type="range" min="75" max="135" step="5" data-field="scale"
-              /></label>
-              <label class="field">Arabic font<select id="wall-arabic-font">
-                <option value="naskh">Naskh</option>
-                <option value="kufi">Kufi</option>
-              </select></label>
-              <label class="field"
-                >Clock language<select data-field="leftLanguage">
-                  <option value="en">English</option>
-                  <option value="ar">Arabic · العربية</option>
-                </select></label
-              >
-              <label class="field"
-                >Timeline language<select data-field="rightLanguage">
-                  <option value="en">English</option>
-                  <option value="ar">Arabic · العربية</option>
-                </select></label
-              >
-            </div>
-            <fieldset class="colors">
-              <legend>Vector colors</legend>
-              <div class="color-grid">
-                <label><input type="color" data-field="textColor" />Wallpaper text</label
-                ><label><input type="color" data-field="accentColor" />Countdown</label>
-              </div>
-            </fieldset>
-            <details>
-              <summary>LED styling</summary>
-              <div class="form-grid led-scope">
-                <label class="field">Style<select id="led-widget"><option value="">All widgets</option></select></label>
-                <button id="led-reset" type="button" disabled>Reset widget overrides</button>
-              </div>
-              <div class="form-grid" id="led-fields"></div>
-              <div class="prayer-extras">
-                <label class="check-label"><input type="checkbox" id="led-scanlines" />Scanlines</label>
-                <label class="check-label"><input type="checkbox" id="led-bezel" />Bezel</label>
-              </div>
-            </details>
-            <details>
-              <summary>Performance</summary>
-              <label class="field range-field">
-                <span>LED frame cap <output id="fps-output"></output></span>
-                <input type="range" id="wall-fps" min="1" max="60" step="1" />
-              </label>
-              <label class="check-label"><input type="checkbox" id="wall-low-power" />Low power</label>
-            </details>
-            <details>
-              <summary>Reminders</summary>
-              <div class="form-grid reminder-settings">
-                <label class="check-label"><input type="checkbox" id="show-reminders" />Show reminders</label>
-                <label class="field">Rotation interval (minutes)
-                  <input type="number" id="reminder-interval" min="1" max="120" step="1" required />
-                </label>
-                <label class="field">Reminder language<select id="reminder-language">
-                  <option value="auto">Follow timeline language</option>
+                </select></label>
+                <label class="field" data-control="arabicFont">Arabic font<select data-field="appearance.arabicFont">
+                  <option value="naskh">Naskh</option>
+                  <option value="kufi">Kufi</option>
+                </select></label>
+                <label class="field" data-control="clockLanguage">Clock language<select data-field="leftLanguage">
                   <option value="en">English</option>
                   <option value="ar">Arabic · العربية</option>
                 </select></label>
-                <button type="button" id="reminder-unpin" hidden>Clear pinned reminder</button>
+                <label class="field" data-control="timelineLanguage">Timeline language<select data-field="rightLanguage">
+                  <option value="en">English</option>
+                  <option value="ar">Arabic · العربية</option>
+                </select></label>
+                <label class="field range-field span-2" data-control="scale"><span>Display scale <output id="scale-output">100%</output></span>
+                  <input type="range" min="75" max="135" step="5" data-field="scale" /></label>
               </div>
-            </details>
-          </div>
-          <div
-            class="panel"
-            role="tabpanel"
-            id="location-panel"
-            aria-labelledby="tab-location"
-            hidden
-          >
-            <div class="location-controls">
-              <label class="field">Location source<select data-field="locationMode">
-                <option value="manual">Manual coordinates</option>
-                <option value="city">Search cities</option>
-                <option value="device">Device location</option>
-              </select></label>
-              <button type="button" id="retry-location" hidden>Refresh location</button>
-              <span id="location-status" role="status"></span>
+              <div class="inline-checks">
+                <label class="switch" data-control="ornaments"><input type="checkbox" data-field="appearance.ornaments" /><span>Decorative borders and corners</span></label>
+              </div>
+              <fieldset class="colors">
+                <legend>Colours</legend>
+                <div class="color-grid">
+                  <label data-control="textColor"><input type="color" data-field="textColor" />Text</label>
+                  <label data-control="accentColor"><input type="color" data-field="accentColor" />Accent &amp; countdown</label>
+                </div>
+              </fieldset>
+              <details data-control="ledElements">
+                <summary>LED elements</summary>
+                <fieldset id="led-elements" class="check-grid" aria-label="Elements rendered as LED dots"></fieldset>
+              </details>
+              <details data-control="ledStyling">
+                <summary>LED styling</summary>
+                <div class="form-grid two led-scope">
+                  <label class="field">Style<select id="led-widget"><option value="">All widgets</option></select></label>
+                  <button id="led-reset" type="button" class="ghost-btn" disabled>Reset widget overrides</button>
+                </div>
+                <div class="form-grid two" id="led-fields"></div>
+                <div class="inline-checks">
+                  <label class="switch"><input type="checkbox" data-field="appearance.scanlines" /><span>Scanlines</span></label>
+                  <label class="switch"><input type="checkbox" data-field="appearance.bezel" /><span>Bezel</span></label>
+                </div>
+              </details>
+              <details data-control="reminders">
+                <summary>Reminders</summary>
+                <div class="form-grid two">
+                  <label class="switch span-2"><input type="checkbox" data-field="reminders.enabled" /><span>Show contextual reminders</span></label>
+                  <label class="field">Rotation (minutes)<input type="number" data-field="reminders.intervalMinutes" min="1" max="120" step="1" required /></label>
+                  <label class="field">Reminder language<select data-field="reminders.language">
+                    <option value="auto">Follow timeline</option>
+                    <option value="en">English</option>
+                    <option value="ar">Arabic · العربية</option>
+                  </select></label>
+                  <button type="button" class="ghost-btn" id="reminder-unpin" hidden>Clear pinned reminder</button>
+                </div>
+              </details>
+              <details data-control="performance">
+                <summary>Performance</summary>
+                <label class="field range-field"><span>LED frame cap <output id="fps-output"></output></span>
+                  <input type="range" data-field="performance.fps" min="1" max="60" step="1" /></label>
+                <label class="switch"><input type="checkbox" data-field="performance.lowPower" /><span>Low power (update every 2 seconds)</span></label>
+              </details>
             </div>
-            <div id="city-field" hidden>
-              <label class="field">Search bundled cities
-                <input type="search" id="city-search" list="city-options" autocomplete="off" dir="auto" />
-              </label>
-              <datalist id="city-options"></datalist>
+
+            <!-- Scene -->
+            <div class="panel" role="tabpanel" id="panel-scene" aria-labelledby="tab-scene" hidden>
+              <fieldset data-control="background">
+                <legend>Background</legend>
+                <div class="scene-options" id="scene-options"></div>
+              </fieldset>
+              <div class="form-grid two">
+                <label class="field" data-control="scene.motion">Motion<select data-field="scene.motion">
+                  <option value="subtle">Subtle</option>
+                  <option value="full">Full</option>
+                  <option value="off">Off (static)</option>
+                </select></label>
+                <label class="field" data-control="scene.pattern">Geometric pattern<select data-field="scene.pattern">
+                  <option value="khatam">Khatam — 8-point stars</option>
+                  <option value="girih">Girih — 10-fold strapwork</option>
+                  <option value="rumi-grid">Rumi grid</option>
+                  <option value="none">None</option>
+                </select></label>
+                <label class="field range-field" data-control="scene.patternOpacity"><span>Pattern opacity <output id="pattern-output"></output></span>
+                  <input type="range" min="0" max="1" step="0.01" data-field="scene.patternOpacity" /></label>
+                <label class="field color-field" data-control="scene.color">Solid colour<input type="color" data-field="scene.color" /></label>
+              </div>
+              <div class="upload" id="upload" data-control="scene.image">
+                <div class="upload-copy">
+                  <strong>Your own background</strong>
+                  <p>Choose a photo. Your browser keeps a local copy, and the ZIP includes it as <code id="upload-path">assets/background.jpg</code>.</p>
+                </div>
+                <div class="upload-actions">
+                  <label class="secondary file-btn"><i data-icon="upload"></i><span>Choose image</span><input type="file" id="bg-file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" /></label>
+                  <button type="button" class="ghost-btn" id="bg-remove" hidden>Remove</button>
+                </div>
+                <p class="upload-status" id="bg-status" role="status"></p>
+              </div>
+              <p class="note" id="scene-note">Courtyard and landscape photos need an internet connection. A gradient replaces them offline.</p>
             </div>
-            <div class="form-grid">
-              <label class="field"
-                >Location name<input
-                  type="text"
-                  maxlength="60"
-                  required
-                  data-field="location" /></label
-              ><label class="field"
-                >Latitude<input
-                  type="number"
-                  min="-90"
-                  max="90"
-                  step="any"
-                  required
-                  data-field="latitude" /></label
-              ><label class="field"
-                >Longitude<input
-                  type="number"
-                  min="-180"
-                  max="180"
-                  step="any"
-                  required
-                  data-field="longitude" /></label
-              ><label class="field"
-                >Time zone<input
-                  type="text"
-                  list="zones"
-                  autocomplete="off"
-                  required
-                  data-field="timezone" /><datalist id="zones"></datalist></label
-              ><label class="field"
-                >Time format<select data-field="format">
+
+            <!-- Place -->
+            <div class="panel" role="tabpanel" id="panel-place" aria-labelledby="tab-place" hidden>
+              <div class="location-controls">
+                <label class="field">Location source<select data-field="locationMode">
+                  <option value="manual">Manual coordinates</option>
+                  <option value="city">Bundled cities</option>
+                  <option value="device">Device location</option>
+                </select></label>
+                <button type="button" class="ghost-btn" id="retry-location" hidden><i data-icon="target"></i>Refresh location</button>
+              </div>
+              <p class="note" id="location-status" role="status"></p>
+              <div id="city-field" hidden>
+                <label class="field">Search cities
+                  <input type="search" id="city-search" list="city-options" autocomplete="off" dir="auto" placeholder="Istanbul, Makkah, London…" />
+                </label>
+                <datalist id="city-options"></datalist>
+              </div>
+              <div class="form-grid two">
+                <label class="field span-2">Location name<input type="text" maxlength="60" required data-field="location" /></label>
+                <label class="field">Latitude<input type="number" min="-90" max="90" step="any" required data-field="latitude" /></label>
+                <label class="field">Longitude<input type="number" min="-180" max="180" step="any" required data-field="longitude" /></label>
+                <label class="field span-2">Time zone<input type="text" list="zones" autocomplete="off" required data-field="timezone" /><datalist id="zones"></datalist></label>
+                <label class="field">Time format<select data-field="format">
                   <option value="24">24-hour</option>
                   <option value="12">12-hour</option>
-                </select></label
-              ><label class="field">Numerals<select data-field="numerals">
-                <option value="auto">Follow display language</option>
-                <option value="latn">Latin (123)</option>
-                <option value="arab">Arabic-Indic (١٢٣)</option>
-              </select></label
-              >
+                </select></label>
+                <label class="field">Numerals<select data-field="numerals">
+                  <option value="auto">Follow language</option>
+                  <option value="latn">Latin (123)</option>
+                  <option value="arab">Arabic-Indic (١٢٣)</option>
+                </select></label>
+              </div>
             </div>
-          </div>
-          <div class="panel" role="tabpanel" id="prayers" aria-labelledby="tab-prayers" hidden>
-            <div class="form-grid">
-              <label class="field"
-                >Calculation method<select data-field="method">
+
+            <!-- Prayers -->
+            <div class="panel" role="tabpanel" id="panel-prayers" aria-labelledby="tab-prayers" hidden>
+              <div class="form-grid two">
+                <label class="field span-2">Calculation method<select data-field="method">
                   <option value="mwl">Muslim World League</option>
                   <option value="umm-al-qura">Umm al-Qura, Makkah</option>
                   <option value="isna">ISNA, North America</option>
@@ -281,124 +340,189 @@
                   <option value="russia">Spiritual Administration of Muslims of Russia</option>
                   <option value="malaysia">Malaysia (JAKIM angles)</option>
                   <option value="singapore">Singapore (MUIS angles)</option>
-                </select></label
-              ><label class="field"
-                >Asr convention<select data-field="school">
+                </select></label>
+                <label class="field">Asr convention<select data-field="school">
                   <option value="0">Standard (Shafi‘i, Maliki, Hanbali)</option>
                   <option value="1">Hanafi</option>
-                </select></label
-              ><label class="field"
-                >High-latitude twilight<select data-field="highLatitude">
+                </select></label>
+                <label class="field">High-latitude rule<select data-field="highLatitude">
                   <option value="angle">Angle-based</option>
                   <option value="middle">Middle of the night</option>
                   <option value="seventh">One-seventh of the night</option>
                   <option value="none">Astronomical twilight only</option>
-                </select></label
-              >
-              <label class="field">Polar fallback<select data-field="polarFallback">
-                <option value="reference">Estimate using 48.5° latitude</option>
-                <option value="unavailable">Show unavailable times</option>
-              </select></label>
-              <label class="field"
-                >Islamic midnight<select data-field="midnight">
-                  <option value="off">Sunset to Fajr, details only</option>
-                  <option value="sunrise">Halfway from sunset to sunrise</option>
-                  <option value="fajr">Halfway from sunset to Fajr</option>
-                </select></label
-              >
-              <label class="field">Duha start (minutes after sunrise)
-                <input type="number" min="0" max="60" step="1" required data-field="duhaOffset" />
-              </label>
-              <label class="field">Imsak reminder (minutes before Fajr)
-                <input type="number" min="0" max="60" step="1" required data-field="imsakOffset" />
-              </label>
+                </select></label>
+                <label class="field">Polar fallback<select data-field="polarFallback">
+                  <option value="reference">Estimate using 48.5°</option>
+                  <option value="unavailable">Show unavailable</option>
+                </select></label>
+                <label class="field">Islamic midnight<select data-field="midnight">
+                  <option value="off">Sunset → Fajr (details)</option>
+                  <option value="sunrise">Halfway sunset → sunrise</option>
+                  <option value="fajr">Halfway sunset → Fajr</option>
+                </select></label>
+                <label class="field">Duha start (min after sunrise)<input type="number" min="0" max="60" step="1" required data-field="duhaOffset" /></label>
+                <label class="field">Imsak (min before Fajr)<input type="number" min="0" max="60" step="1" required data-field="imsakOffset" /></label>
+              </div>
+              <fieldset class="avoid-box">
+                <legend><span class="avoid-mark" aria-hidden="true">⊘</span>Times to avoid prayer</legend>
+                <label class="switch"><input type="checkbox" data-field="prohibited" /><span>Show the three makruh windows — after sunrise, at zawal, before sunset</span></label>
+                <div class="form-grid two">
+                  <label class="field">Before Dhuhr (zawal), minutes<input type="number" min="0" max="30" step="1" required data-field="zawalMinutes" /></label>
+                  <label class="field">Before sunset, minutes<input type="number" min="0" max="60" step="1" required data-field="sunsetMinutes" /></label>
+                </div>
+                <p class="note">The sunrise window lasts until Duha starts (set above). Scholars differ on exact durations; adjust to your local practice.</p>
+              </fieldset>
+              <div class="inline-checks">
+                <label class="switch"><input type="checkbox" data-field="sunrise" /><span>Sunrise in the timeline</span></label>
+                <label class="switch"><input type="checkbox" data-field="tahajjud" /><span>Tahajjud window</span></label>
+                <label class="switch"><input type="checkbox" data-field="fridayMode" /><span>Jumu’ah on Fridays</span></label>
+                <label class="switch"><input type="checkbox" data-field="ramadanMode" /><span>Ramadan countdowns</span></label>
+              </div>
+              <p class="note" id="source-status" role="status"></p>
+              <details>
+                <summary>Prayer time adjustments</summary>
+                <p class="note">Add or subtract minutes for each event.</p>
+                <div class="offsets" id="offsets"></div>
+              </details>
+              <details>
+                <summary>Iqamah offsets</summary>
+                <p class="note">Minutes after each prayer starts. Leave blank to hide its countdown.</p>
+                <div class="offsets" id="iqamah-offsets"></div>
+              </details>
             </div>
-            <div class="prayer-extras">
-              <label class="check-label"
-                ><input type="checkbox" data-field="sunrise" />Include Sunrise in the
-                timeline</label
-              ><span id="source-status" role="status"></span>
+
+            <!-- Hijri -->
+            <div class="panel" role="tabpanel" id="panel-hijri" aria-labelledby="tab-hijri" hidden>
+              <div class="form-grid two">
+                <label class="field">Calendar<select data-field="hijriCalendar">
+                  <option value="islamic-umalqura">Umm al-Qura</option>
+                  <option value="islamic-civil">Islamic civil</option>
+                </select></label>
+                <label class="field">Moon-sighting correction (days)<input type="number" min="-2" max="2" step="1" required data-field="hijriCorrection" /></label>
+              </div>
+              <div class="inline-checks">
+                <label class="switch"><input type="checkbox" data-field="hijriSunset" /><span>Advance the Hijri date at sunset</span></label>
+              </div>
+              <p class="note">The calculated Hijri date can differ by a day from local moon-sighting announcements — use the correction to match your community.</p>
             </div>
-            <div class="prayer-extras">
-              <label class="check-label"><input type="checkbox" data-field="tahajjud" />Show Tahajjud window</label>
-              <label class="check-label"><input type="checkbox" data-field="fridayMode" />Emphasize Jumu’ah on Fridays</label>
-              <label class="check-label"><input type="checkbox" data-field="ramadanMode" />Prioritize Ramadan countdowns</label>
-            </div>
-            <details>
-              <summary>Prayer time adjustments</summary>
-              <p>Add or subtract minutes for each event.</p>
-              <div class="offsets" id="offsets"></div>
-            </details>
-            <details>
-              <summary>Iqamah offsets</summary>
-              <p>Minutes after each prayer starts. Leave blank to hide its countdown.</p>
-              <div class="offsets" id="iqamah-offsets"></div>
-            </details>
-          </div>
-          <div class="panel" role="tabpanel" id="calendar" aria-labelledby="tab-calendar" hidden>
-            <div class="form-grid">
-              <label class="field">Calendar<select data-field="hijriCalendar">
-                <option value="islamic-umalqura">Umm al-Qura</option>
-                <option value="islamic-civil">Islamic civil</option>
-              </select></label>
-              <label class="field">Moon-sighting correction (days)
-                <input type="number" min="-2" max="2" step="1" required data-field="hijriCorrection" />
-              </label>
-            </div>
-            <label class="check-label">
-              <input type="checkbox" data-field="hijriSunset" />Advance the Hijri date at sunset
-            </label>
           </div>
         </div>
       </section>
     </main>
-    <footer>
-      <span><img src="brand.svg" width="20" height="20" alt="" />Miqat</span
-      ><span>Inspired by Salah Waybar</span>
-    </footer>
-    <dialog id="guide">
-      <div class="dialog-heading">
-        <h2>Setup guide</h2>
-        <button id="guide-close" aria-label="Close setup guide"><i data-icon="close"></i></button>
+
+    <footer class="site-footer">
+      <div class="footer-band" aria-hidden="true"></div>
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <p class="brand"><img src="brand.svg" width="28" height="28" alt="" /><span class="brand-word">Miqat</span><span class="brand-ar" lang="ar">ميقات</span></p>
+          <p>A live prayer wallpaper and studio. Inspired by Salah Waybar.</p>
+          <p class="note">Times are calculated, not announced — confirm with your local mosque.</p>
+        </div>
+        <div class="footer-col">
+          <h2>Credits</h2>
+          <ul>
+            <li>Prayer-time algorithm: <a href="https://praytimes.org/" rel="noopener">PrayTime</a> by Hamid Zarrabi-Zadeh (MIT)</li>
+            <li>QR codes: <a href="https://github.com/kazuhikoarase/qrcode-generator" rel="noopener">qrcode-generator</a> by Kazuhiko Arase (MIT)</li>
+            <li>Type: <a href="https://fonts.google.com/specimen/DM+Sans" rel="noopener">DM Sans</a>, <a href="https://fonts.google.com/specimen/Instrument+Serif" rel="noopener">Instrument Serif</a>, Noto Sans Mono, Noto Naskh &amp; Kufi Arabic (SIL OFL)</li>
+            <li>Courtyard photo: <a href="https://www.pexels.com/photo/majestic-view-of-ottoman-style-mosque-in-istanbul-41144947/" rel="noopener">elif sa on Pexels</a> (<a href="https://www.pexels.com/license/" rel="noopener">Pexels licence</a>)</li>
+            <li>Landscapes: US National Park Service, public domain, via <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a></li>
+            <li><a href="https://www.vecteezy.com/free-vector/mosque-silhouette">Mosque Silhouette Vectors by Vecteezy</a></li>
+            <li id="hero-credit-item" hidden></li>
+            <li>Geometry, arches and skies on this page are drawn in code.</li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Project</h2>
+          <ul>
+            <li><a href="#studio">Open the studio</a></li>
+            <li><button type="button" class="link-btn" data-open="guide">Setup guide</button></li>
+            <li><a href="https://github.com/dospoint0/wallprayer" rel="noopener">Source on GitHub</a></li>
+          </ul>
+        </div>
       </div>
-      <ol>
-        <li>
-          <strong>Customize your wallpaper.</strong>
-          <p>
-            Set your location, calculation method, and appearance in the studio. The preview updates
-            as you edit.
-          </p>
-        </li>
-        <li>
-          <strong>Download and extract the ZIP.</strong>
-          <p>
-            Keep the extracted files together. Open <code>index.html</code> in your browser for a
-            full-window preview, or run <code>python3 wayland.py</code> on Hyprland or Sway. On
-            Windows, import the ZIP into Lively Wallpaper or the HTML into Wallpaper Engine.
-          </p>
-        </li>
-        <li>
-          <strong>Change it later.</strong>
-          <p>
-            Edit <code>config.js</code> in a text editor and reload your wallpaper. You can also
-            export a fresh config from this studio and replace the file.
-          </p>
-        </li>
+    </footer>
+
+    <!-- ── Dialogs ──────────────────────────────────────────────────────── -->
+    <dialog id="guide" aria-labelledby="guide-title">
+      <div class="dialog-heading">
+        <h2 id="guide-title">Setup guide</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close setup guide"><i data-icon="close"></i></button>
+      </div>
+      <ol class="guide-steps">
+        <li><strong>Customise.</strong><p>Set your location, method and look. The preview updates as you edit.</p></li>
+        <li><strong>Download and extract the ZIP.</strong><p>Keep the files together. Open <code>index.html</code> in a browser, import it into Wallpaper Engine or Lively on Windows, or run <code>python3 wayland.py</code> on Hyprland or Sway.</p></li>
+        <li><strong>Change it later.</strong><p>Edit <code>config.js</code> and reload — or export a fresh one from here.</p></li>
       </ol>
-      <p class="guide-note">
-        Device location needs access from your browser or wallpaper host. Saved coordinates work
-        offline. The Ottoman courtyard loads from Pexels, and online landscapes use public-domain
-        National Park Service photos from Wikimedia Commons. Both use a color gradient when a photo
-        is unavailable.
-      </p>
+      <p class="note">Device location needs permission from your browser or wallpaper host; saved coordinates work offline. Online photos fall back to code-drawn gradients when unavailable.</p>
     </dialog>
-    <div id="toast" role="status" hidden></div>
+
+    <dialog id="share" aria-labelledby="share-title">
+      <div class="dialog-heading">
+        <h2 id="share-title">Share this design</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close share dialog"><i data-icon="close"></i></button>
+      </div>
+      <p class="note">The link carries your settings in its <code>#fragment</code> — compressed, never sent to a server.</p>
+      <label class="switch"><input type="checkbox" id="share-location" checked /><span>Include location <span id="share-place"></span></span></label>
+      <div class="share-body">
+        <div class="qr" id="share-qr" role="img" aria-label="QR code for the share link"></div>
+        <div class="share-side">
+          <label class="field">Link<input type="text" id="share-url" readonly /></label>
+          <div class="dl-row">
+            <button type="button" class="primary" id="share-copy"><i data-icon="copy"></i>Copy link</button>
+            <button type="button" class="secondary" id="share-native" hidden><i data-icon="share"></i>Share…</button>
+          </div>
+          <p class="note" id="share-status" role="status"></p>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="png" aria-labelledby="png-title">
+      <div class="dialog-heading">
+        <h2 id="png-title">Save as image</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close image export"><i data-icon="close"></i></button>
+      </div>
+      <p class="note">A still PNG of the wallpaper at the previewed moment — for phones, lock screens or hosts that can’t run HTML.</p>
+      <form id="png-form">
+        <fieldset>
+          <legend>Size</legend>
+          <div class="preset-grid" id="png-presets"></div>
+        </fieldset>
+        <div class="form-grid two" id="png-custom" hidden>
+          <label class="field">Width (px)<input type="number" id="png-w" min="320" max="7680" step="1" value="1920" required /></label>
+          <label class="field">Height (px)<input type="number" id="png-h" min="320" max="7680" step="1" value="1080" required /></label>
+        </div>
+        <label class="field">Sharpness<select id="png-ratio">
+          <option value="1">Standard (1×)</option>
+          <option value="2">Retina text — layout at half size (2×)</option>
+        </select></label>
+        <div class="png-preview" id="png-preview" aria-live="polite"></div>
+        <div class="dl-row end">
+          <button type="button" class="ghost-btn" data-close>Cancel</button>
+          <button type="submit" class="primary" id="png-go"><i data-icon="image"></i>Render &amp; download</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden><span class="toast-text"></span><button type="button" class="toast-action" hidden></button></div>
+
+    <script src="assets/slots.js"></script>
     <script src="config.js"></script>
     <script src="icons.js"></script>
     <script src="engine.js"></script>
-    <script src="background.js"></script>
+    <script src="ornaments.js"></script>
+    <script src="scene.js"></script>
     <script src="wallpaper.js"></script>
+    <script src="snapshot.js"></script>
+    <script src="vendor-studio/qrcode.js"></script>
     <script src="export.js"></script>
+    <script src="studio/geometry.js"></script>
+    <script src="studio/theme.js"></script>
     <script src="studio.js"></script>
+    <script src="studio/hero.js"></script>
+    <script src="studio/scrubber.js"></script>
+    <script src="studio/gallery.js"></script>
+    <script src="studio/share.js"></script>
+    <script src="studio/png.js"></script>
+    <script src="studio/pwa.js"></script>
   </body>
 </html>

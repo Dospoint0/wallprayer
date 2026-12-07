@@ -1,9 +1,9 @@
 MIQAT — LIVE PRAYER WALLPAPER
 
 Extract this archive before opening index.html. The HTML entry point, fonts,
-scripts and config.js must stay together. For a desktop wallpaper, import the
-extracted index.html into an HTML-capable wallpaper host. Wallpaper Engine can
-use the web project; Lively Wallpaper can import the ZIP on Windows.
+scripts, assets/ and config.js must stay together. For a desktop wallpaper,
+import the extracted index.html into an HTML-capable wallpaper host. Wallpaper
+Engine can use the web project; Lively Wallpaper can import the ZIP on Windows.
 
 On Hyprland or Sway, run python3 wayland.py inside the extracted folder.
 It uses GTK 3, gtk-layer-shell, WebKit2GTK 4.1, PyGObject, and Pycairo.
@@ -11,15 +11,32 @@ Use Ctrl+C in that terminal to stop the wallpaper.
 
 Edit config.js with a text editor and reload the wallpaper to apply changes.
 The file is JavaScript containing one configuration object. Preserve its quotes,
-commas, and braces. All options are also available in the Miqat studio.
+commas, and braces. The Miqat studio shows the settings that affect the
+current look and background.
 Set the matching latitude, longitude and IANA time zone, choose a bundled
 city in the studio, or use locationMode "device" to use your device location
 when permitted. The device mode uses the system time zone and saved fallback.
 
-The timeline highlights the next event and shows its countdown. Two past
-events sit above it, with the upcoming rotation below. Sunrise and Islamic
-midnight are optional. Midnight can use sunset to sunrise or sunset to Fajr.
-Choose English or Arabic independently for the clock and timeline.
+LOOKS AND SCENES
+appearance.aesthetic chooses the look: "ottoman" (default), "minimal",
+"manuscript" or "led". Old "celestial" settings open in the Ottoman look.
+appearance.ornaments turns the arches,
+tile bands and corner ornaments on or off. scene.background chooses the
+backdrop: "sky" (default, follows the sun), "pattern" (geometric lattice),
+"courtyard" (photo), "adaptive-local" (offline colours), "adaptive" (online
+landscapes), "solid" (scene.color) or "custom" (scene.image, a path such as
+assets/background.jpg or an https URL). scene.motion is "full", "subtle" or
+"off"; scene.pattern is "none", "khatam", "girih" or "rumi-grid" with
+scene.patternOpacity from 0 to 1. A background uploaded in the studio is
+already included as assets/background.<ext>.
+
+TIMELINE
+The timeline follows the day from Fajr to the next Fajr: the five prayers,
+Sunrise (end of Fajr), Midnight (end of Isha) and, when enabled, the last
+third of the night. Times to avoid voluntary prayer are shown as short muted
+rows: after sunrise until Duha, zawalMinutes (default 10) before Dhuhr and
+sunsetMinutes (default 15) before Maghrib. Set prohibited to false to hide
+them. Choose English or Arabic independently for the clock and timeline.
 
 PrayTime calculates on-device without a connection. Choose the calculation
 convention, Asr school, twilight rule, and polar fallback in the studio.
@@ -28,24 +45,30 @@ Islamic midnight, and the last third of the night. Iqamah, Jumu'ah emphasis,
 Tahajjud, and Ramadan countdowns can be configured in the studio. The Hijri
 calendar can roll at astronomical sunset and accepts a local correction.
 
-Appearance settings include LED dots and clean vector, LED presets and widget
-overrides, multiple layouts, and a low-power option. Export from the studio to
-carry your display settings into the standalone wallpaper.
+Display settings include LED dots and clean vector, LED presets and widget
+overrides, multiple layouts, and a low-power option that also stops the
+background animation. Export from the studio to carry your settings into the
+standalone wallpaper.
 
 The scheduled reminder card opens a bilingual reading view with source,
 grading, and optional repeat count. Pinning persists in the wallpaper's
 browser storage when the host supports it.
 
-Optional online landscapes use public-domain US National Park Service photographs
-through the Wikimedia Commons imageinfo API. Credits and file titles are in
-background.js. The current prayer interval selects the photograph, including
-Sunrise. A colour gradient is used when the photograph is unavailable.
-The default "courtyard" scene loads "Majestic View of Ottoman-Style Mosque
-in Istanbul" by elif sa from Pexels. The display uses a gradient offline.
+YOUR OWN IMAGES
+assets/slots.js lets you replace the courtyard photo or set a default custom
+background (with a credit line). assets/README.md lists sizes and suggested
+public-domain / Creative Commons sources. Every slot is optional.
+
+PHOTO CREDITS
+Optional online landscapes use public-domain US National Park Service
+photographs through the Wikimedia Commons imageinfo API. Credits and file
+titles are in scene.js. The current prayer interval selects the photograph,
+including Sunrise. A colour gradient is used when the photograph is
+unavailable. The "courtyard" scene loads "Majestic View of Ottoman-Style
+Mosque in Istanbul" by elif sa from Pexels and uses a gradient offline.
 Photo: https://www.pexels.com/photo/majestic-view-of-ottoman-style-mosque-in-istanbul-41144947/
 License: https://www.pexels.com/license/
-Select "adaptive-local" for offline colors that follow prayer intervals,
-or "black" for a black background.
 
 PrayTime is distributed under the MIT license in vendor/praytime.js.
 DM Sans, Instrument Serif, and the Noto-derived fonts include licenses in fonts/.
+All geometric patterns, skies and ornaments are drawn in code.

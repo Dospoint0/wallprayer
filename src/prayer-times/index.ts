@@ -25,10 +25,19 @@ export interface ScheduleOptions extends HijriOptions {
   duhaOffset?: number;
   imsakOffset?: number;
   tahajjud?: boolean;
+  /** Include the three time-based prohibited (makruh) windows. Default true. */
+  prohibited?: boolean;
+  /** Minutes before solar noon (zawal) when voluntary prayer is avoided, 0–30. Default 10. */
+  zawalMinutes?: number;
+  /** Minutes before the displayed Maghrib start when voluntary prayer is avoided, 0–60. Default 15. */
+  sunsetMinutes?: number;
 }
 
 export interface PrayerEvent { name: EventName; time: number }
 export interface PrayerWindow extends TimeRange { name: Prayer }
+export type ForbiddenKind = "sunrise" | "zawal" | "sunset";
+/** A time-based prohibited (makruh) window for voluntary prayer: start inclusive, end exclusive. */
+export interface ForbiddenWindow extends TimeRange { kind: ForbiddenKind }
 export interface ScheduleDay {
   civilDay: number;
   times: SolarTimes;
@@ -40,6 +49,8 @@ export interface ScheduleDay {
   lastThird: TimeRange | null;
   tahajjud: TimeRange | null;
   fasting: { imsak: number; fajr: number; iftar: number } | null;
+  /** Chronological prohibited windows of this day; empty when disabled or unavailable. */
+  forbidden: ForbiddenWindow[];
   diagnostic: { referenceLatitude: number | null; adjustedTwilight: SolarEvent[]; unavailable: SolarEvent[]; unordered: boolean };
 }
 
@@ -51,6 +62,10 @@ export interface Schedule {
   timeline: PrayerEvent[];
   windows: PrayerWindow[];
   iqamah: { name: Prayer; time: number }[];
+  /** Prohibited windows of all days, sorted by start. */
+  forbidden: ForbiddenWindow[];
+  /** Display features that consumers such as getDayCycle need without the original options. */
+  features: { tahajjud: boolean; prohibited: boolean };
 }
 
 const SOLAR_NAMES = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Sunset", "Maghrib", "Isha"] as const;
@@ -82,6 +97,7 @@ export function calculateSchedule(options: ScheduleOptions, now = Date.now()): S
   const { latitude, longitude, timezone } = options;
   const method = normalizeMethod(options.method);
   const rule = options.highLatitude ?? "angle";
+  const prohibited = options.prohibited !== false;
   const convention = METHODS[method];
   const calculator = new PrayTime(convention.vendor)
     .adjust({
@@ -156,11 +172,25 @@ export function calculateSchedule(options: ScheduleOptions, now = Date.now()): S
     const imsak = times.Fajr === null ? null : times.Fajr - minuteOffset(options.imsakOffset, 10, 0, 60) * MINUTE;
     const duhaStart = raw.Sunrise === null ? null : rounded(raw.Sunrise) + minuteOffset(options.duhaOffset, 15, 0, 60) * MINUTE;
     const ordered = [times.Fajr, times.Sunrise, times.Dhuhr, times.Asr, times.Maghrib, times.Isha];
+    const forbidden: ForbiddenWindow[] = [];
+    if (prohibited) {
+      const windows: [ForbiddenKind, number | null, number | null][] = [
+        // Sunrise until Duha begins, from the displayed Sunrise that ends the Fajr window.
+        ["sunrise", times.Sunrise, duhaStart],
+        ["zawal", rounded(solarNoon) - minuteOffset(options.zawalMinutes, 10, 0, 30) * MINUTE, times.Dhuhr],
+        ["sunset", times.Maghrib === null ? null : times.Maghrib - minuteOffset(options.sunsetMinutes, 15, 0, 60) * MINUTE, times.Maghrib],
+      ];
+      for (const [kind, start, end] of windows) {
+        const window = range(start, end);
+        if (window) forbidden.push({ kind, ...window });
+      }
+      forbidden.sort((left, right) => left.start - right.start);
+    }
     return {
       civilDay: dayKey, times, sunset, solarNoon,
       sunsetCivilDay: sunset === null ? null : civilDay(sunset, timezone),
       duha: range(duhaStart, solarNoon),
-      midnight: null, lastThird: null, tahajjud: null,
+      midnight: null, lastThird: null, tahajjud: null, forbidden,
       fasting: dayDate?.month === 9 && imsak !== null && times.Fajr !== null && times.Maghrib !== null && times.Fajr < times.Maghrib
         ? { imsak, fajr: times.Fajr, iftar: times.Maghrib }
         : null,
@@ -207,8 +237,12 @@ export function calculateSchedule(options: ScheduleOptions, now = Date.now()): S
     });
   });
   for (const ordered of [prayers, timeline, iqamah]) ordered.sort((left, right) => left.time - right.time);
+  const forbidden = days.flatMap(day => day.forbidden).sort((left, right) => left.start - right.start);
   const { hijriCalendar, hijriCorrection, hijriSunset } = options;
-  return { timezone, hijriOptions: { hijriCalendar, hijriCorrection, hijriSunset }, days, prayers, timeline, windows, iqamah };
+  return {
+    timezone, hijriOptions: { hijriCalendar, hijriCorrection, hijriSunset }, days, prayers, timeline, windows, iqamah,
+    forbidden, features: { tahajjud: options.tahajjud === true, prohibited },
+  };
 }
 
 /** Find active and upcoming events without rebuilding the schedule. */
@@ -225,8 +259,13 @@ export function getPrayerContext(schedule: Schedule, now: number, overrides?: Hi
     const previousSunset = schedule.days[index - 1]?.sunset;
     return now >= candidate.fasting.fajr || previousSunset != null && now >= previousSunset;
   })?.fasting;
+  const forbidden = schedule.forbidden ?? [];
   return {
     day, hijri, flags,
+    /** The prohibited window containing now, or null. */
+    forbidden: forbidden.find(({ start, end }) => start <= now && now < end) ?? null,
+    /** The next prohibited window starting after now, or null. */
+    nextForbidden: forbidden.find(({ start }) => start > now) ?? null,
     nextPrayer: schedule.prayers.find(event => event.time > now),
     currentWindow: window,
     progress: window ? (now - window.start) / (window.end - window.start) : null,

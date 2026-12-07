@@ -1,0 +1,17 @@
+{
+  "name": "Miqat — Prayer wallpaper studio",
+  "short_name": "Miqat",
+  "description": "Design a live prayer-times wallpaper, calculated on-device and available offline.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fbf7ef",
+  "theme_color": "#1b3346",
+  "lang": "en",
+  "categories": ["lifestyle", "utilities", "personalization"],
+  "icons": [
+    { "src": "brand.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

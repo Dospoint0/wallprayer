@@ -78,17 +78,20 @@
   function exportConfig(config) {
     save(new Blob([configText(config)], { type: "text/javascript" }), "config.js");
   }
-  async function bundle(config) {
-    const entries = Object.entries(window.MIQAT_ASSETS).map(([name, encoded]) => [
+  /** Build the wallpaper ZIP. `extras` are additional [path, Uint8Array] entries (custom background). */
+  async function bundle(config, extras = []) {
+    const entries = Object.entries(window.MIQAT_ASSETS ?? {}).map(([name, encoded]) => [
       name === "wallpaper.html" ? "index.html" : name,
       Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0)),
     ]);
     entries.push(["config.js", encoder.encode(configText(config))]);
+    for (const [name, data] of extras) if (!entries.some(([existing]) => existing === name)) entries.push([name, data]);
     return zip(entries);
   }
   window.MiqatExport = {
     config: exportConfig,
-    wallpaper: async (config) => save(await bundle(config), "miqat-wallpaper.zip"),
+    wallpaper: async (config, extras) => save(await bundle(config, extras), "miqat-wallpaper.zip"),
     bundle,
+    save,
   };
 })();

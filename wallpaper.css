@@ -1,410 +1,720 @@
-:root {
-  --courtyard-photo: url("https://images.pexels.com/photos/41144947/pexels-photo-41144947.jpeg?auto=compress&cs=tinysrgb&w=1920");
-  --courtyard-gradient: linear-gradient(160deg, #19384d, #3e6d88 57%, #9b7752);
-}
+/* Miqat wallpaper — Ottoman-inspired aesthetics over a SalahScene background.
+ * Aesthetics: [data-aesthetic] ottoman · minimal · manuscript · led
+ * Layouts: [data-layout] split · centered · sidebar · minimal
+ * Sizes are expressed in --u, a container-relative unit, so 16:9, 21:9 and 9:19.5 all compose. */
 
 .wallpaper {
-  --ink: #f4f6ef;
-  --accent: #bde3ba;
+  --ink: #fff5e4;
+  --accent: #e0c088;
   --scale: 1;
-  --wall-font: "Miqat Mono", ui-monospace, "DejaVu Sans Mono", Consolas, monospace;
+  --wall-font: "Miqat Serif", Georgia, serif;
   --wall-arabic: "Miqat Naskh", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --ui: "Miqat Sans", "DM Sans", Arial, sans-serif;
+  --mono: "Miqat Mono", ui-monospace, "DejaVu Sans Mono", Consolas, monospace;
+  --gold: #c9a45c;
+  --gold-bright: #e0c088;
+  --coral: #d48a7c;
+  --panel: rgb(20 10 13 / 70%);
+  --panel-line: rgb(201 164 92 / 55%);
+  --rule: rgb(201 164 92 / 30%);
+  --muted: color-mix(in srgb, var(--ink) 68%, transparent);
+  --u: min(1cqw, 1.85cqh);
   isolation: isolate;
   position: relative;
   overflow: hidden;
   container-type: size;
   color: var(--ink);
-  background: #000;
-  font-family: var(--wall-font);
+  background: #0b1420;
+  font-family: var(--ui);
   font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
 }
+
+/* ---------- Scene layers ---------- */
 .wall-art,
-.wall-shade {
+.wall-shade,
+.wall-frame {
   position: absolute;
   inset: 0;
-  z-index: -2;
   overflow: hidden;
-}
-.wall-shade {
-  z-index: -1;
-  background:
-    linear-gradient(90deg, rgba(6, 12, 16, 0.21), transparent 45%, rgba(4, 13, 16, 0.3)),
-    linear-gradient(
-      0deg,
-      rgba(5, 12, 17, 0.57),
-      transparent 29%,
-      transparent 79%,
-      rgba(6, 15, 20, 0.2)
-    );
   pointer-events: none;
 }
-.wallpaper[data-mode="black"] .wall-shade {
-  background: none;
+.wall-art { z-index: -3; }
+.wall-shade { z-index: -2; }
+.wall-frame { z-index: -1; }
+.scene > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
+.scene-photos { overflow: hidden; }
+.scene-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  will-change: transform;
+}
+.scene-photo.shown { opacity: 1; }
+.scene[data-base="adaptive"] .scene-photo { filter: saturate(0.68) brightness(0.9); }
+@media (prefers-reduced-motion: reduce) {
+  .scene-photo { transition: none; }
+}
+
+/* Legibility: a soft vignette, stronger behind the text column. */
+.wall-shade {
+  background:
+    radial-gradient(ellipse 70% 80% at 30% 48%, rgb(5 9 16 / 34%), transparent 70%),
+    linear-gradient(0deg, rgb(5 9 16 / 45%), transparent 22%, transparent 82%, rgb(5 9 16 / 30%));
+}
+.wallpaper[data-daylight="day"] .wall-shade {
+  background:
+    radial-gradient(ellipse 60% 70% at 30% 46%, rgb(8 22 36 / 42%), transparent 72%),
+    linear-gradient(0deg, rgb(6 14 24 / 45%), transparent 24%, transparent 84%, rgb(8 20 34 / 28%));
+}
+
+/* ---------- Frame ornaments (ottoman / manuscript) ---------- */
+.wall-frame > i {
+  position: absolute;
+  display: block;
+}
+.wall-frame { display: none; }
+.wallpaper[data-ornaments="true"]:is([data-aesthetic="ottoman"], [data-aesthetic="manuscript"]) .wall-frame { display: block; }
+.frame-band {
+  inset-inline: 0;
+  height: calc(var(--u) * 1.05);
+  background: var(--orn-band) center / auto 100% repeat-x;
+  opacity: 0.4;
+}
+.frame-top { top: calc(var(--u) * 0.7); }
+.frame-bottom { bottom: calc(var(--u) * 0.7); }
+.frame-rule {
+  inset: calc(var(--u) * 2.4) calc(var(--u) * 1.6);
+  border: 1px solid var(--rule);
+  outline: 1px solid color-mix(in srgb, var(--gold) 16%, transparent);
+  outline-offset: calc(var(--u) * -0.42);
+}
+.frame-corner {
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  background: var(--orn-corner) center / contain no-repeat;
+  opacity: 0.62;
+}
+.frame-corner.tl { top: calc(var(--u) * 2.4); left: calc(var(--u) * 1.6); }
+.frame-corner.tr { top: calc(var(--u) * 2.4); right: calc(var(--u) * 1.6); transform: scaleX(-1); }
+.frame-corner.bl { bottom: calc(var(--u) * 2.4); left: calc(var(--u) * 1.6); transform: scaleY(-1); }
+.frame-corner.br { bottom: calc(var(--u) * 2.4); right: calc(var(--u) * 1.6); transform: scale(-1); }
+
+/* Arch-headed panels drawn by MiqatOrnaments.attachArch. */
+.orn-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.orn-arch { display: block; overflow: visible; }
+.orn-arch-fill { fill: var(--panel); stroke: none; }
+.orn-arch-line { fill: none; stroke: var(--panel-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.orn-arch-inner { stroke-opacity: 0.5; }
+.orn-arch-key { fill: color-mix(in srgb, var(--gold) 25%, transparent); stroke: var(--gold); stroke-width: 0.9; }
+.orn-rosette { display: block; color: var(--gold); }
+
+/* ---------- Header: Hijri date ---------- */
+.wall-calendar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(var(--u) * 4.2);
+  margin-inline: auto;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 12 * var(--u));
+  display: grid;
+  gap: calc(var(--u) * 0.3);
+  justify-items: center;
+  color: var(--ink);
+  font: 400 calc(var(--u) * 1.5 * var(--scale)) / 1.15 "Miqat Serif", Georgia, serif;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+.wall-calendar:lang(ar) { font-family: var(--wall-arabic); font-size: calc(var(--u) * 1.35 * var(--scale)); }
+.wall-calendar [hidden] { display: none; }
+.wall-observance {
+  color: var(--accent);
+  font: 600 calc(var(--u) * 0.68 * var(--scale)) / 1.3 var(--ui);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.wall-observance:lang(ar) { letter-spacing: 0; font-family: var(--wall-arabic); font-size: calc(var(--u) * 0.9 * var(--scale)); }
+
+/* ---------- Stage ---------- */
 .wall-stage {
   position: absolute;
-  inset: 11% 12% 11%;
+  inset: 15% 8% 13%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--u) * 34));
   align-items: center;
-  column-gap: 15%;
-  text-shadow: 0 1px 8px #09120fc9;
+  column-gap: calc(var(--u) * 6);
 }
+.wall-stage[hidden],
+.wall-left [hidden],
+.wall-panel[hidden] { display: none; }
 .wall-left {
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: min(2.5cqh, 18px);
+  gap: calc(var(--u) * 1.1);
   min-width: 0;
-}
-.wall-left [hidden] {
-  display: none;
-}
-.wall-clock {
-  display: grid;
-  justify-items: center;
-  color: var(--ink);
-  font:
-    850 calc(min(8cqw, 23cqh, 150px) * var(--scale))/0.95 "Miqat Sans",
-    Arial,
-    sans-serif;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.085em;
-  white-space: nowrap;
-}
-.wall-clock[lang="ar"] {
-  font-family: var(--wall-arabic);
-  letter-spacing: -0.045em;
-}
-.wall-clock small {
-  margin-top: 0.6em;
-  color: var(--accent);
-  font-size: 0.22em;
-  letter-spacing: 0.06em;
-}
-.prayer-list {
-  width: 100%;
-  display: grid;
-  align-content: center;
-  gap: 0;
-  max-width: 480px;
-  justify-self: center;
-  font-size: min(calc(clamp(12px, 1.35cqw, 27px) * var(--scale)), 4.05cqh);
-  position: relative;
-  z-index: 1;
-}
-.prayer-list,
-.prayer-dots {
-  grid-area: 1 / 2;
-}
-.prayer-dots {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  min-height: 14em;
-  max-height: 34em;
-  max-width: 540px;
-  justify-self: center;
-  align-self: center;
-  grid-template-rows: repeat(25, minmax(0, 1fr));
-  pointer-events: none;
-  mask-image: linear-gradient(90deg, transparent, #000 23%, #000 77%, transparent);
-}
-.prayer-dots span {
-  background-image: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--ink) 75%, transparent) var(--dot-size),
-    transparent calc(var(--dot-size) + 0.5px)
-  );
-  background-size: 15px 100%;
-  background-position: center;
-}
-.prayer-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.7em;
-  padding: min(0.32em, 0.65cqh) 0.4em;
-  text-shadow:
-    0 1px 4px #000,
-    0 0 14px #000;
-  line-height: 1.25;
-}
-.prayer-row.past {
-  opacity: 0.68;
-}
-.prayer-row.future {
-  opacity: 0.86;
-}
-.prayer-row time {
-  font-size: 0.84em;
-  white-space: nowrap;
-}
-.prayer-row.active {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.18em 0.55em;
-  padding-block: min(0.6em, 1.55cqh);
-}
-.prayer-list[lang="ar"] {
-  font-family: var(--wall-arabic);
-}
-.prayer-list[lang="ar"] .prayer-name {
-  letter-spacing: normal;
-}
-.prayer-name {
-  font-size: 2em;
-  font-weight: 550;
-  letter-spacing: -0.055em;
-  line-height: 1.15;
-}
-.prayer-row.active time {
-  font-size: 1.13em;
-}
-.countdown {
-  grid-column: 1/-1;
-  font-size: 0.83em;
-  letter-spacing: 0.035em;
-  color: var(--accent);
-  line-height: 1.55;
-}
-.wall-meta {
-  position: absolute;
-  bottom: 5.3%;
-  left: 3%;
-  right: 3%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font:
-    500 clamp(10px, 0.98cqw, 16px)/1.4 "Miqat Mono", ui-monospace,
-    monospace;
-  color: var(--ink);
-  opacity: 0.86;
-  text-shadow: 0 1px 7px #000;
-}
-.wall-meta > span {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-}
-.wall-meta svg {
-  width: 1.25em;
-  height: 1.25em;
-}
-.wall-meta .date-sep {
-  height: 1em;
-  border-left: 1px solid #ffffff4d;
-  margin: 0 0.5em;
-}
-.wall-error {
-  position: absolute;
-  left: 5%;
-  right: 5%;
-  top: 43%;
   text-align: center;
-  font: normal 16px sans-serif;
-}
-body.wall-only {
-  margin: 0;
-  background: #000;
-}
-.wall-only .wallpaper {
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-}
-.wall-only .wall-meta {
-  bottom: 4%;
-}
-@container (max-width:650px) {
-  .wall-stage {
-    inset: 17% 5% 15%;
-    gap: 5%;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  }
-  .prayer-list {
-    font-size: min(calc(13px * var(--scale)), 4.05cqh);
-  }
-  .wall-meta {
-    left: 4%;
-    right: 4%;
-    font-size: 10px;
-  }
-  .wall-meta .date-sep,
-  .wall-meta .wall-date {
-    display: none;
-  }
-  .prayer-row.active time {
-    font-size: 0.92em;
-  }
-}
-@media (max-height: 480px) and (orientation: landscape) {
-  .wall-only .wall-stage,
-  .wallpaper:fullscreen .wall-stage {
-    inset: 8% 10%;
-  }
-  .wall-only .prayer-list,
-  .wallpaper:fullscreen .prayer-list {
-    font-size: min(calc(1.6cqw * var(--scale)), 4.05cqh);
-  }
-}
-.prayer-list {
-  grid-template-rows: auto auto 1fr;
-  padding-block-start: min(8cqh, 3.5em);
-}
-.past-group {
-  align-self: end;
-}
-.future-group {
-  align-self: start;
-}
-.wall-meta > span:first-child {
-  min-width: 0;
-}
-.wall-location {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wall-date,
-.wall-meta > span:last-child {
-  flex-shrink: 0;
-}
-.wall-meta > span:last-child {
-  white-space: nowrap;
-}
-@container (max-width:500px) {
-  .prayer-row.active {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-  }
-  .countdown {
-    flex-basis: 100%;
-  }
-  .prayer-name {
-    font-size: 1.65em;
-  }
 }
 
 .wall-context {
   display: grid;
   justify-items: center;
-  gap: 0.22em;
-  text-align: center;
-  font-size: clamp(10px, 1.04cqw, 16px);
-  line-height: 1.35;
+  gap: calc(var(--u) * 0.6);
+  font: 600 calc(var(--u) * 0.72 * var(--scale)) / 1.35 var(--ui);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
-
-.wall-primary {
-  color: var(--accent);
-  font-weight: 700;
-  font-size: 1.15em;
-}
-
-.wall-secondary,
+.wall-context:lang(ar) { letter-spacing: 0; text-transform: none; font-family: var(--wall-arabic); font-size: calc(var(--u) * 0.95 * var(--scale)); }
 .wall-window {
-  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.8);
 }
-
 .wall-window progress {
-  display: inline-block;
-  vertical-align: middle;
-  inline-size: 3.5em;
-  block-size: 0.42em;
-  margin-inline-start: 0.35em;
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: calc(var(--u) * 6);
+  block-size: 2px;
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  color: var(--accent);
   accent-color: var(--accent);
 }
-
-.wall-meta {
-  opacity: 1;
-  align-items: end;
+.wall-window progress::-webkit-progress-bar { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.wall-window progress::-webkit-progress-value { background: var(--accent); }
+.wall-window progress::-moz-progress-bar { background: var(--accent); }
+.wall-forbidden {
+  color: var(--coral);
+  padding: calc(var(--u) * 0.3) calc(var(--u) * 0.9);
+  border-block: 1px solid color-mix(in srgb, var(--coral) 55%, transparent);
+  background: color-mix(in srgb, var(--coral) 10%, transparent);
+  letter-spacing: 0.12em;
 }
+.wall-forbidden bdi { letter-spacing: 0.04em; }
 
-.wall-calendar {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: clamp(12px, 3.8cqh, 28px);
-  margin-inline: auto;
-  inline-size: max-content;
-  max-inline-size: calc(100% - 8.5rem);
-  display: grid;
-  gap: 0.1em;
-  justify-items: center;
+.wall-clock {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.12em;
   color: var(--ink);
-  font: 650 clamp(12px, 1.3cqw, 18px)/1.25 "Miqat Sans", Arial, sans-serif;
-  text-align: center;
-  text-shadow: 0 1px 6px #000;
+  font: 400 calc(var(--u) * 12.5 * var(--scale)) / 0.86 var(--wall-font);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
-
-.wall-calendar:lang(ar) {
-  font-family: var(--wall-arabic);
-}
-
-.wall-calendar [hidden] {
-  display: none;
-}
-
-.wall-observance {
+.wall-clock[lang="ar"] { font-family: var(--wall-arabic); letter-spacing: 0; line-height: 1.05; }
+.wall-clock small {
   color: var(--accent);
-  font-size: 0.8em;
+  font: 600 0.13em / 1 var(--ui);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }
 
-.wall-details {
-  color: var(--ink);
+.wall-primary,
+.wall-secondary {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 0.2);
+}
+.wall-primary > span,
+.wall-secondary > span {
+  font: 600 calc(var(--u) * 0.72 * var(--scale)) / 1.3 var(--ui);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.wall-primary > bdi {
+  font: 400 calc(var(--u) * 2.5 * var(--scale)) / 1 var(--wall-font);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.02em;
+}
+.wall-secondary { display: inline-flex; align-items: baseline; gap: calc(var(--u) * 0.6); }
+.wall-secondary > bdi { font: 500 calc(var(--u) * 0.85 * var(--scale)) / 1 var(--mono); color: var(--muted); }
+.wall-primary:lang(ar) > span,
+.wall-secondary:lang(ar) > span { letter-spacing: 0; font-family: var(--wall-arabic); font-size: calc(var(--u) * 1 * var(--scale)); }
+
+/* ---------- Timeline panel ---------- */
+.wall-panel {
   position: relative;
-  flex-shrink: 0;
+  isolation: isolate;
+  align-self: center;
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: start;
+  max-height: 100%;
+  padding: calc(var(--u) * 6.6) calc(var(--u) * 2.4) calc(var(--u) * 2.2);
+  min-height: 0;
 }
+.panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 0.7);
+  margin-block-end: calc(var(--u) * 1.1);
+  color: var(--gold-bright);
+  font: 600 calc(var(--u) * 0.66 * var(--scale)) / 1.2 var(--ui);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+.panel-title:lang(ar) { letter-spacing: 0; font-family: var(--wall-arabic); font-size: calc(var(--u) * 0.95 * var(--scale)); }
+.panel-rosette { display: block; width: calc(var(--u) * 0.7); height: calc(var(--u) * 0.7); }
+.panel-rosette svg { width: 100%; height: 100%; }
 
+.prayer-list {
+  display: grid;
+  align-content: center;
+  min-height: 0;
+  font-size: calc(var(--u) * 1.12 * var(--scale));
+}
+.prayer-list[hidden] { display: none; }
+.prayer-row {
+  display: grid;
+  grid-template-columns: 1.1em minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 0.6em;
+  padding: 0.36em 0.55em;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 13%, transparent);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.prayer-row:last-child { border-bottom: 0; }
+.row-mark {
+  justify-self: center;
+  width: 0.62em;
+  height: 0.62em;
+  background: color-mix(in srgb, var(--gold) 70%, transparent);
+  clip-path: polygon(50% 0%, 60.7% 24.1%, 85.4% 14.6%, 75.9% 39.3%, 100% 50%, 75.9% 60.7%, 85.4% 85.4%, 60.7% 75.9%, 50% 100%, 39.3% 75.9%, 14.6% 85.4%, 24.1% 60.7%, 0% 50%, 24.1% 39.3%, 14.6% 14.6%, 39.3% 24.1%);
+}
+.row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--wall-font);
+  font-size: 1.12em;
+}
+.row-alt {
+  font-family: var(--wall-arabic);
+  font-size: 0.86em;
+  color: color-mix(in srgb, var(--gold-bright) 80%, transparent);
+  line-height: 1;
+}
+.prayer-row time {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  letter-spacing: 0.02em;
+  text-align: end;
+  min-inline-size: 4.4ch;
+}
+.row-tag {
+  font: 600 0.52em / 1 var(--ui);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  vertical-align: 0.3em;
+}
+.prayer-row.past { opacity: 0.5; }
+.prayer-row.past .row-mark { background: color-mix(in srgb, var(--ink) 50%, transparent); }
+.prayer-row:is(.current, .next) {
+  border-bottom-color: color-mix(in srgb, var(--gold) 35%, transparent);
+  background: color-mix(in srgb, var(--gold) 13%, transparent);
+}
+.prayer-row.next .row-name,
+.prayer-row.next time { color: var(--accent); }
+.prayer-row.current.kind-prayer .row-name { color: var(--gold-bright); }
+.prayer-row.next .row-mark,
+.prayer-row.current .row-mark { background: var(--gold-bright); transform: scale(1.25); }
+.prayer-row.kind-prayer.current::after,
+.prayer-row.kind-nextFajr.current::after { content: none; }
+
+/* Sunrise / Midnight / Last third: marker rows. */
+.prayer-row:is(.kind-sunrise, .kind-midnight, .kind-lastThird) {
+  font-size: 0.78em;
+  color: var(--muted);
+  padding-block: 0.34em;
+}
+.prayer-row:is(.kind-sunrise, .kind-midnight, .kind-lastThird) .row-name { font-style: italic; font-size: 1.05em; }
+.prayer-row:is(.kind-sunrise, .kind-midnight, .kind-lastThird) .row-mark {
+  width: 0.42em;
+  height: 0.42em;
+  clip-path: none;
+  background: transparent;
+  border: 1px solid var(--gold);
+  transform: rotate(45deg);
+}
+/* Prohibited (makruh) windows: compact muted-coral rows. */
+.prayer-row.kind-forbidden {
+  font: 600 0.62em / 1.2 var(--ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--coral) 85%, transparent);
+  padding-block: 0.32em;
+  border-bottom-style: dashed;
+}
+.prayer-row.kind-forbidden .row-mark {
+  clip-path: none;
+  background: none;
+  width: auto;
+  height: auto;
+  font-size: 1.25em;
+  line-height: 1;
+}
+.prayer-row.kind-forbidden .row-name { font-family: inherit; font-size: 1em; }
+.prayer-row.kind-forbidden time { font-size: 1.25em; letter-spacing: 0.04em; }
+.prayer-row.kind-forbidden.current {
+  color: var(--coral);
+  background: color-mix(in srgb, var(--coral) 14%, transparent);
+  opacity: 1;
+}
+.prayer-list[lang="ar"] { font-family: var(--wall-arabic); }
+.prayer-list[lang="ar"] .row-name { font-family: var(--wall-arabic); }
+.prayer-list[lang="ar"] .prayer-row.kind-forbidden { letter-spacing: 0; text-transform: none; font-size: 0.8em; }
+
+/* ---------- Footer meta ---------- */
+.wall-meta {
+  position: absolute;
+  inset-inline: calc(var(--u) * 4.4);
+  bottom: calc(var(--u) * 4.2);
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  font: 500 calc(var(--u) * 0.72 * var(--scale)) / 1.4 var(--ui);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.wall-meta > span:first-child { display: inline-flex; gap: 0.6em; align-items: center; min-width: 0; }
+.wall-meta svg { width: 1.2em; height: 1.2em; flex: none; color: var(--gold); }
+.wall-meta .date-sep { height: 1em; border-left: 1px solid var(--rule); margin: 0 0.4em; }
+.wall-location { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wall-date { flex-shrink: 0; white-space: nowrap; }
+.wall-details { position: relative; flex-shrink: 0; color: var(--ink); }
 .wall-details summary {
   cursor: pointer;
-  padding: 0.3em 0.45em;
-  border-radius: 4px;
-  background: #131a1d;
+  list-style: none;
+  padding: 0.35em 0.9em;
+  border: 1px solid var(--rule);
+  background: rgb(12 10 14 / 45%);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.9em;
 }
-
-.wall-details summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
+.wall-details summary::-webkit-details-marker { display: none; }
+.wall-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .wall-details dl {
   display: grid;
   grid-template-columns: auto auto;
-  gap: 0.45em 1em;
+  gap: 0.5em 1.4em;
   position: absolute;
-  right: 0;
-  bottom: calc(100% + 0.25em);
-  min-inline-size: min(18rem, 91cqw);
+  inset-inline-end: 0;
+  bottom: calc(100% + 0.5em);
+  min-inline-size: min(20rem, 91cqw);
   max-block-size: 70cqh;
   overflow: auto;
   z-index: 2;
   box-sizing: border-box;
   margin: 0;
-  padding: 0.8em;
-  border: 1px solid #ffffff38;
-  border-radius: 6px;
-  background: #131a1d;
+  padding: 1em 1.2em;
+  border: 1px solid var(--panel-line);
+  border-block-start-color: var(--accent);
+  background: rgb(20 10 13 / 92%);
+  text-shadow: none;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.wall-details dd { margin: 0; text-align: end; font-family: var(--mono); }
+.wall-details:lang(ar),
+.wall-context:lang(ar) { font-family: var(--wall-arabic); }
+
+.wall-photo-credit {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 50%;
+  inset-block-end: calc(var(--u) * 0.9);
+  transform: translateX(-50%);
+  padding: 1px 8px;
+  background: rgb(10 14 20 / 55%);
+  color: #f4ead6;
+  font: 500 11px/1.4 var(--ui);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+.wall-photo-credit[href]:hover { text-decoration: underline; }
+.wall-photo-credit[hidden] { display: none; }
+.wall-photo-credit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wall-error {
+  position: absolute;
+  inset-inline: 8%;
+  top: 44%;
+  text-align: center;
+  font: 400 calc(var(--u) * 1.6) / 1.3 "Miqat Serif", Georgia, serif;
+}
+
+/* ---------- Reminder card ---------- */
+.wall-reminder {
+  inline-size: min(100%, calc(var(--u) * 30));
+  margin-block-start: calc(var(--u) * 0.8);
+  font-family: var(--ui);
+}
+.wall-reminder:lang(ar),
+.reminder-dialog:lang(ar),
+.reminder-arabic { font-family: var(--wall-arabic); }
+.wall-reminder[hidden],
+.reminder-dialog [hidden] { display: none; }
+.reminder-open {
+  display: flex;
+  inline-size: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 0.8);
+  padding: calc(var(--u) * 0.75) calc(var(--u) * 1.1);
+  border: 1px solid var(--rule);
+  background: rgb(14 10 14 / 42%);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
   text-shadow: none;
 }
+.reminder-open:hover { border-color: var(--accent); }
+.reminder-open:focus-visible,
+.reminder-dialog :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.reminder-preview { display: grid; gap: 0.25em; min-inline-size: 0; }
+.reminder-excerpt,
+.reminder-source { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reminder-excerpt {
+  font: 400 calc(var(--u) * 1.02 * var(--scale)) / 1.3 "Miqat Serif", Georgia, serif;
+}
+.wall-reminder:lang(ar) .reminder-excerpt { font-family: var(--wall-arabic); }
+.wallpaper:not([data-led-reminder]) .reminder-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.reminder-source {
+  color: var(--muted);
+  font-size: calc(var(--u) * 0.6 * var(--scale));
+  letter-spacing: 0.08em;
+}
+.reminder-chevron { color: var(--gold-bright); font-size: calc(var(--u) * 1.3); line-height: 1; }
+.reminder-dialog {
+  box-sizing: border-box;
+  inline-size: min(39rem, calc(100% - 2rem));
+  max-block-size: calc(100% - 2rem);
+  overflow: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #c9a45c80;
+  background: #1f1013;
+  color: #f1e6d2;
+  font: 400 1rem/1.55 "Miqat Sans", Arial, sans-serif;
+}
+.reminder-dialog::backdrop { background: #0a0507cc; }
+.reminder-dialog-header,
+.reminder-dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.reminder-dialog-header h2 { margin: 0; font: 400 1.6rem/1.2 "Miqat Serif", Georgia, serif; }
+.reminder-dialog button {
+  padding: 0.42em 0.9em;
+  border: 1px solid #c9a45c66;
+  background: #2a1418;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.reminder-dialog a { color: #e0c088; }
+.reminder-arabic { margin: 1.1rem 0 0; font-size: clamp(1.4rem, 3vw, 1.85rem); line-height: 1.8; }
+.reminder-dialog p { margin: 0.7rem 0; }
+.reminder-transliteration,
+.reminder-notes,
+.reminder-grader { color: #b9a58c; font-size: 0.9em; }
+.reminder-dialog-footer { margin-block-start: 1rem; }
 
-.wall-details dd {
-  margin: 0;
-  text-align: end;
+/* ---------- Standalone page ---------- */
+body.wall-only { margin: 0; background: #000; }
+.wall-only .wallpaper { width: 100vw; height: 100vh; height: 100dvh; }
+
+/* =====================================================================
+ * Layouts
+ * ===================================================================== */
+.wallpaper[data-layout="sidebar"] .wall-stage {
+  inset-inline: 6%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--u) * 30));
+  column-gap: calc(var(--u) * 4);
+}
+.wallpaper[data-layout="sidebar"] .wall-left { justify-items: start; text-align: start; }
+.wallpaper[data-layout="sidebar"] :is(.wall-context, .wall-primary) { justify-items: start; }
+.wallpaper[data-layout="sidebar"] .wall-clock { justify-content: start; }
+
+.wallpaper[data-layout="centered"] .wall-stage {
+  inset: 17% 8% 10%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  row-gap: calc(var(--u) * 1.6);
+}
+.wallpaper[data-layout="centered"] .wall-clock { font-size: calc(var(--u) * 8.5 * var(--scale)); }
+.wallpaper[data-layout="centered"] .wall-panel {
+  width: min(100%, calc(var(--u) * 40));
+  padding-top: calc(var(--u) * 4.4);
+}
+.wallpaper[data-layout="centered"] .prayer-list { font-size: calc(var(--u) * 0.92 * var(--scale)); }
+.wallpaper[data-layout="centered"] .prayer-row { padding-block: 0.22em; }
+.wallpaper[data-layout="centered"] .wall-reminder { display: none; }
+
+.wallpaper[data-layout="minimal"] .wall-stage { grid-template-columns: minmax(0, 1fr); }
+.wallpaper[data-layout="minimal"] .wall-clock { font-size: calc(var(--u) * 17 * var(--scale)); }
+
+/* =====================================================================
+ * Aesthetics
+ * ===================================================================== */
+
+/* --- Minimal: extreme restraint --- */
+.wallpaper[data-aesthetic="minimal"] {
+  --gold: #c9d1d6;
+  --gold-bright: #e8edf0;
+  --rule: rgb(255 255 255 / 14%);
+  --panel: transparent;
+}
+.wallpaper[data-aesthetic="minimal"] .wall-shade { background: none; }
+.wallpaper[data-aesthetic="minimal"] .wall-clock {
+  font-family: var(--wall-font);
+  font-weight: 200;
+  letter-spacing: -0.045em;
+}
+.wallpaper[data-aesthetic="minimal"] .wall-clock[lang="ar"] { font-family: var(--wall-arabic); }
+.wallpaper[data-aesthetic="minimal"] .wall-calendar { font: 300 calc(var(--u) * 0.95 * var(--scale)) / 1.3 var(--wall-font); letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); }
+.wallpaper[data-aesthetic="minimal"] .wall-calendar:lang(ar) { letter-spacing: 0; font-family: var(--wall-arabic); text-transform: none; }
+.wallpaper[data-aesthetic="minimal"] .wall-primary > bdi { font-family: var(--wall-font); font-weight: 200; font-size: calc(var(--u) * 2.2 * var(--scale)); letter-spacing: 0.04em; }
+.wallpaper[data-aesthetic="minimal"] :is(.wall-primary, .wall-secondary) > span { color: var(--muted); font-weight: 500; }
+.wallpaper[data-aesthetic="minimal"] .wall-window { display: none; }
+.wallpaper[data-aesthetic="minimal"] .wall-left { gap: calc(var(--u) * 1.6); }
+.wallpaper[data-aesthetic="minimal"] .panel-title { display: none; }
+.wallpaper[data-aesthetic="minimal"] .wall-panel { padding: 0; }
+.wallpaper[data-aesthetic="minimal"] .row-mark,
+.wallpaper[data-aesthetic="minimal"] .row-alt { display: none; }
+.wallpaper[data-aesthetic="minimal"] .prayer-row { grid-template-columns: minmax(0, 1fr) auto; border-bottom-color: rgb(255 255 255 / 7%); background: none; }
+.wallpaper[data-aesthetic="minimal"] .row-name { font-family: var(--wall-font); font-weight: 300; }
+.wallpaper[data-aesthetic="minimal"] .wall-details summary { border-color: transparent; background: none; }
+.wallpaper[data-aesthetic="minimal"] .reminder-open { background: none; border-color: rgb(255 255 255 / 10%); }
+.wallpaper[data-aesthetic="minimal"] .reminder-excerpt { font-family: var(--wall-font); font-weight: 300; }
+.wallpaper[data-aesthetic="minimal"][data-layout="minimal"] .wall-reminder { display: none; }
+.wallpaper[data-aesthetic="minimal"][data-layout="minimal"] .wall-stage { inset: 18% 8% 16%; }
+
+/* --- Manuscript: parchment, illumination, crimson rubrics --- */
+.wallpaper[data-aesthetic="manuscript"] {
+  --ink: #3a2618;
+  --gold: #9a6f2e;
+  --gold-bright: #8a5a1e;
+  --coral: #a8433a;
+  --panel: rgb(255 250 236 / 34%);
+  --panel-line: rgb(154 111 46 / 70%);
+  --rule: rgb(154 111 46 / 55%);
+  --muted: color-mix(in srgb, var(--ink) 70%, transparent);
+  background: #efe3c8;
+}
+.wallpaper[data-aesthetic="manuscript"] .wall-shade { background: none; }
+.wallpaper[data-aesthetic="manuscript"] .frame-band { opacity: 0.75; }
+.wallpaper[data-aesthetic="manuscript"] .frame-corner { opacity: 0.95; width: calc(var(--u) * 9); height: calc(var(--u) * 9); }
+.wallpaper[data-aesthetic="manuscript"] .frame-rule {
+  border: 2px solid var(--rule);
+  outline: 1px solid var(--rule);
+  outline-offset: calc(var(--u) * -0.55);
+  box-shadow: inset 0 0 0 calc(var(--u) * 1.2) rgb(154 111 46 / 5%);
+}
+.wallpaper[data-aesthetic="manuscript"] .wall-calendar { color: var(--accent); }
+.wallpaper[data-aesthetic="manuscript"] .wall-calendar::before,
+.wallpaper[data-aesthetic="manuscript"] .wall-calendar::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.55em;
+  inline-size: calc(var(--u) * 6);
+  block-size: 1px;
+  background: var(--gold);
+}
+.wallpaper[data-aesthetic="manuscript"] .wall-calendar::before { inset-inline-end: calc(100% + var(--u) * 1.2); }
+.wallpaper[data-aesthetic="manuscript"] .wall-calendar::after { inset-inline-start: calc(100% + var(--u) * 1.2); transform: scaleX(-1); }
+.wallpaper[data-aesthetic="manuscript"] .wall-observance { color: var(--gold); }
+.wallpaper[data-aesthetic="manuscript"] .wall-context { color: var(--gold); }
+.wallpaper[data-aesthetic="manuscript"] .wall-clock { color: var(--ink); }
+.wallpaper[data-aesthetic="manuscript"] .wall-clock small,
+.wallpaper[data-aesthetic="manuscript"] :is(.wall-primary, .wall-secondary) > span { color: var(--accent); }
+.wallpaper[data-aesthetic="manuscript"] .panel-title { color: var(--accent); }
+.wallpaper[data-aesthetic="manuscript"] .row-name { color: var(--accent); }
+.wallpaper[data-aesthetic="manuscript"] .row-alt { color: var(--gold); display: flex; align-items: end; gap: 0.4em; }
+.wallpaper[data-aesthetic="manuscript"] .prayer-row {
+  grid-template-columns: 1.1em auto minmax(2em, 1fr) auto;
+  border-bottom: 0;
+}
+.wallpaper[data-aesthetic="manuscript"] .row-alt::before {
+  content: "";
+  flex: 1;
+  margin-block-end: 0.2em;
+  border-bottom: 1.5px dotted color-mix(in srgb, var(--gold) 60%, transparent);
+}
+.wallpaper[data-aesthetic="manuscript"] .prayer-row:not(:has(.row-alt)) .row-name { grid-column: 2 / 4; }
+.wallpaper[data-aesthetic="manuscript"] .prayer-row:is(.current, .next) { background: rgb(154 111 46 / 12%); }
+.wallpaper[data-aesthetic="manuscript"] .prayer-row.next :is(.row-name, time) { color: var(--accent); text-decoration: underline 1px color-mix(in srgb, var(--gold) 60%, transparent); text-underline-offset: 0.25em; }
+.wallpaper[data-aesthetic="manuscript"] .prayer-row.past { opacity: 0.6; }
+.wallpaper[data-aesthetic="manuscript"] .prayer-row.kind-prayer .row-mark,
+.wallpaper[data-aesthetic="manuscript"] .prayer-row.kind-nextFajr .row-mark { background: var(--gold); }
+.wallpaper[data-aesthetic="manuscript"] .prayer-row.kind-forbidden { color: var(--coral); }
+.wallpaper[data-aesthetic="manuscript"] .prayer-row.kind-forbidden .row-name { color: inherit; }
+.wallpaper[data-aesthetic="manuscript"] .reminder-open { background: rgb(255 250 236 / 40%); border-color: var(--rule); }
+.wallpaper[data-aesthetic="manuscript"] .wall-details summary { background: rgb(255 250 236 / 50%); }
+.wallpaper[data-aesthetic="manuscript"] .wall-details dl { background: #f6eedb; color: var(--ink); }
+.wallpaper[data-aesthetic="manuscript"] .wall-meta svg { color: var(--accent); }
+
+/* --- LED: dark board, dot-matrix renderer --- */
+.wallpaper[data-aesthetic="led"] {
+  --gold: #8f6a3a;
+  --panel: transparent;
+  --rule: rgb(255 255 255 / 10%);
+  --wall-font: var(--mono);
+}
+.wallpaper[data-aesthetic="led"] .wall-shade { background: none; }
+.wallpaper[data-aesthetic="led"] :is(.wall-calendar:lang(en), .wall-primary > bdi, .wall-reminder:lang(en) .reminder-excerpt) { font-family: var(--mono); }
+.wallpaper[data-aesthetic="led"] .wall-clock { letter-spacing: 0; }
+.wallpaper[data-aesthetic="led"] .wall-clock:lang(en) { font-family: var(--mono); }
+.wallpaper[data-aesthetic="led"] .row-alt,
+.wallpaper[data-aesthetic="led"] .panel-title .panel-rosette { display: none; }
+.wallpaper[data-aesthetic="led"] .row-name { font-size: 1em; }
+.wallpaper[data-aesthetic="led"] .prayer-list:lang(en) .row-name { font-family: var(--mono); }
+.wallpaper[data-aesthetic="led"] .prayer-row {
+  grid-template-columns: 1.1em minmax(0, 1fr) auto;
+  border-bottom-color: var(--rule);
+  background: none;
+}
+.wallpaper[data-aesthetic="led"] .wall-panel { border-inline-start: 1px solid var(--rule); padding: calc(var(--u) * 2) 0 calc(var(--u) * 2) calc(var(--u) * 3); }
+
+/* --- Ottoman (default): arch panel, serif, tile bands --- */
+.wallpaper[data-aesthetic="ottoman"][data-ornaments="false"] .wall-panel,
+.wallpaper[data-aesthetic="manuscript"][data-ornaments="false"] .wall-panel {
+  border: 1px solid var(--panel-line);
+  background: var(--panel);
+  padding-top: calc(var(--u) * 2.4);
 }
 
-@container (max-width: 500px) {
-  .wall-meta {
-    gap: 0.5em;
-  }
-
-  .wall-meta > span:first-child {
-    overflow: hidden;
-  }
-}
-
+/* =====================================================================
+ * LED renderer integration (kept from the original renderer contract)
+ * ===================================================================== */
 .wall-led {
   position: absolute;
   z-index: 1;
@@ -413,89 +723,15 @@ body.wall-only {
   height: 100%;
   pointer-events: none;
 }
-
-.wallpaper:not([data-render-mode="dot"]) .wall-led,
-.wallpaper[data-render-mode="dot"] .prayer-dots,
-.wallpaper[data-layout="minimal"] .prayer-dots,
-.prayer-list[hidden],
-.wall-stage[hidden] {
-  display: none;
-}
-
-.wallpaper[data-render-mode="dot"] .wall-shade {
-  background: rgb(3 10 12 / 74%);
-}
-
-.wallpaper[data-render-mode="dot"][data-mode="black"] .wall-shade {
-  background: #090e10;
-}
-
-.wallpaper[data-mode="courtyard"] .wall-art {
-  background: var(--courtyard-photo) center 55% / cover no-repeat,
-    var(--courtyard-gradient);
-}
-
-.wallpaper[data-mode="courtyard"] .wall-shade {
-  background:
-    linear-gradient(0deg, #081a29dd, transparent 26%, transparent 83%, #081a29b3),
-    linear-gradient(90deg, #081a29cc, #081a29a8 26%, #081a2914 49%, #081a29b3 70%, #081a29d1);
-}
-
-.wallpaper[data-mode="courtyard"]:is([data-layout="centered"], [data-layout="minimal"]) .wall-shade {
-  background: radial-gradient(ellipse at center, #081a29a8, #081a2938),
-    linear-gradient(0deg, #081a29c9, transparent 35%, transparent 75%, #081a29a8);
-}
-
-.wallpaper[data-mode="courtyard"] :is(.wall-details summary, .wall-details dl, .reminder-open) {
-  background: #142a3aeb;
-  border-color: #e5c29755;
-}
-
-.wall-photo-credit {
-  display: none;
-}
-
-.wallpaper[data-mode="courtyard"] .wall-meta {
-  bottom: max(26px, 5.3%);
-}
-
-.wallpaper[data-mode="courtyard"] .wall-photo-credit {
-  display: block;
-  position: absolute;
-  z-index: 2;
-  inset-inline-start: 50%;
-  inset-block-end: 6px;
-  transform: translateX(-50%);
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: #102536df;
-  color: #fff5e4;
-  font: 500 11px/1.25 "Miqat Sans", Arial, sans-serif;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  white-space: nowrap;
-}
-
-.wall-photo-credit:focus-visible {
-  outline: 2px solid #aedcff;
-  outline-offset: 1px;
-}
-
-@container (max-width: 650px) {
-  .wallpaper[data-mode="courtyard"] .wall-art {
-    filter: brightness(0.7);
-  }
-}
-
+.wallpaper:not([data-render-mode="dot"]) .wall-led { display: none; }
 .wallpaper[data-render-mode="dot"] [data-led-active]:is([data-led="text"], [data-led="clock"]) {
   color: transparent;
   text-shadow: none;
 }
-
-.wallpaper[data-render-mode="dot"] [data-led-active]:is([data-led="icon"], [data-led="progress"], [data-led="divider"]) {
-  opacity: 0;
-}
-
+.wallpaper[data-render-mode="dot"] [data-led-active] .row-tag { color: transparent; }
+.wallpaper[data-render-mode="dot"] [data-led-active]:is([data-led="icon"], [data-led="progress"], [data-led="divider"]) { opacity: 0; }
+.wallpaper[data-render-mode="dot"] .wall-clock { letter-spacing: 0.01em; }
+.wallpaper[data-led-clock] .wall-clock { font-family: var(--mono); letter-spacing: 0.01em; }
 .wallpaper[data-render-mode="dot"][data-scanlines]::before,
 .wallpaper[data-render-mode="dot"][data-bezel]::after {
   content: "";
@@ -504,238 +740,65 @@ body.wall-only {
   z-index: 1;
   pointer-events: none;
 }
-
-.wallpaper[data-render-mode="dot"][data-scanlines]::before {
-  background: repeating-linear-gradient(transparent 0 3px, #0003 3px 4px);
-}
-
+.wallpaper[data-render-mode="dot"][data-scanlines]::before { background: repeating-linear-gradient(transparent 0 3px, #0003 3px 4px); }
 .wallpaper[data-render-mode="dot"][data-bezel]::after {
   border: 2px solid #ffffff29;
   box-shadow: inset 0 0 0 6px #070c0d, inset 0 0 0 7px #ffffff1c;
-  border-radius: inherit;
 }
+.wallpaper[data-arabic-font="kufi"] { --wall-arabic: "Miqat Kufi", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif; }
+.wallpaper[data-led-clock] .wall-clock:lang(ar) { font-family: var(--wall-arabic); }
 
-.wallpaper[data-layout="sidebar"] .wall-stage {
-  inset-inline: 7%;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  column-gap: 7%;
-}
+/* =====================================================================
+ * Responsive composition
+ * ===================================================================== */
 
-.wallpaper[data-layout="sidebar"] .prayer-list {
-  border-inline-start: 1px solid rgb(244 246 239 / 20%);
-  padding-inline-start: min(2cqw, 24px);
-}
-
-.wallpaper[data-layout="centered"] .wall-stage {
-  inset: 12% 8% 14%;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: min(1.5cqh, 12px);
-  justify-items: center;
-}
-
-.wallpaper[data-layout="centered"] .wall-left {
-  gap: min(1.25cqh, 10px);
-}
-
-.wallpaper[data-layout="centered"] :is(.prayer-list, .prayer-dots) {
-  grid-area: 2 / 1;
-  max-width: min(75cqw, 380px);
-}
-
-.wallpaper[data-layout="centered"] .prayer-list {
-  align-self: start;
-  padding-block-start: 0;
-  font-size: clamp(10px, 2.7cqh, 17px);
-}
-
-.wallpaper[data-layout="centered"] .prayer-row {
-  padding-block: min(0.15em, 0.45cqh);
-}
-
-.wallpaper[data-layout="centered"] .wall-clock {
-  font-size: min(8cqw, 11cqh, 100px);
-}
-
-.wallpaper[data-layout="minimal"] .wall-stage {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.wallpaper[data-layout="minimal"] .wall-clock {
-  font-size: calc(min(15cqw, 28cqh, 220px) * var(--scale));
-}
-
-.wallpaper[data-led-clock] .wall-clock {
-  letter-spacing: 0.01em;
-  font-family: var(--wall-font);
-}
-
-.wallpaper[data-arabic-font="kufi"] {
-  --wall-arabic: "Miqat Kufi", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
-}
-
-.wall-context:lang(ar),
-.wall-details:lang(ar),
-.wallpaper[data-led-clock] .wall-clock:lang(ar) {
-  font-family: var(--wall-arabic);
-}
-
-@container (max-height: 520px) {
-  .wallpaper[data-layout="centered"] .wall-stage {
-    inset-block: 14% 14%;
+/* Ultrawide (21:9 and wider): keep the composition centred, let ornaments and scene breathe. */
+@container (min-aspect-ratio: 2/1) {
+  .wall-stage {
+    inset-inline: max(8%, calc((100cqw - 190cqh) / 2));
   }
 }
 
-@container (max-height: 390px) {
-  .prayer-list {
-    padding-block-start: min(3cqh, 12px);
+/* Portrait (phones, 9:19.5 and similar): stack clock above the timeline. */
+@container (max-aspect-ratio: 4/5) {
+  /* Container queries style descendants only, so the unit is redefined on every layer. */
+  .wallpaper > * { --u: min(2.45cqw, 1.25cqh); }
+  .wall-calendar { inset-block-start: max(6.5%, calc(var(--u) * 6)); }
+  .wall-stage,
+  .wallpaper[data-layout] .wall-stage {
+    inset: 14% 7% 10%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: start;
+    row-gap: calc(var(--u) * 3);
   }
+  .wallpaper[data-layout="sidebar"] .wall-left { justify-items: center; text-align: center; }
+  .wallpaper[data-layout="sidebar"] :is(.wall-context, .wall-primary) { justify-items: center; }
+  .wallpaper[data-layout="sidebar"] .wall-clock { justify-content: center; }
+  .wall-clock,
+  .wallpaper[data-layout] .wall-clock { font-size: calc(var(--u) * 11 * var(--scale)); }
+  .wallpaper[data-layout="minimal"] .wall-clock { font-size: calc(var(--u) * 13 * var(--scale)); }
+  .wallpaper[data-layout="minimal"] .wall-stage { grid-template-rows: auto; align-content: center; inset-block: 20% 18%; }
+  .wall-panel,
+  .wallpaper[data-layout] .wall-panel {
+    width: 100%;
+    align-self: start;
+    padding: calc(var(--u) * 6.2) calc(var(--u) * 2) calc(var(--u) * 1.6);
+  }
+  .prayer-list,
+  .wallpaper[data-layout] .prayer-list { font-size: calc(var(--u) * 1.5 * var(--scale)); align-content: start; }
+  .wall-reminder { display: none; }
+  .wall-meta { inset-inline: calc(var(--u) * 3); bottom: calc(var(--u) * 3.4); font-size: calc(var(--u) * 0.95); }
+  .wall-meta .date-sep,
+  .wall-meta .wall-date { display: none; }
+  .frame-rule { inset: calc(var(--u) * 2.2) calc(var(--u) * 1.6); }
+  .frame-corner { width: calc(var(--u) * 6); height: calc(var(--u) * 6); }
+  .wallpaper[data-aesthetic="led"] .wall-panel { border-inline-start: 0; border-top: 1px solid var(--rule); padding: calc(var(--u) * 2) 0 0; }
 }
 
-.wall-reminder {
-  inline-size: min(100%, 26rem);
-  font-family: "Miqat Sans", Arial, sans-serif;
-}
-
-.wall-reminder:lang(ar),
-.reminder-dialog:lang(ar),
-.reminder-arabic {
-  font-family: var(--wall-arabic);
-}
-
-.wall-reminder[hidden],
-.reminder-dialog [hidden] {
-  display: none;
-}
-
-.reminder-open {
-  display: flex;
-  inline-size: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: clamp(0.25rem, 0.8cqw, 0.75rem);
-  padding: 0.55em 0.85em;
-  border: 1px solid #ffffff29;
-  border-radius: 7px;
-  background: #111c20;
-  color: var(--ink);
-  cursor: pointer;
-  font: inherit;
-  text-align: start;
-}
-
-.reminder-open:hover {
-  border-color: var(--accent);
-}
-
-.reminder-open:focus-visible,
-.reminder-dialog :is(button, a):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.reminder-preview {
-  display: grid;
-  gap: 0.12em;
-  min-inline-size: 0;
-}
-
-.reminder-excerpt,
-.reminder-source {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.reminder-excerpt {
-  font-size: clamp(13px, 1.32cqw, 18px);
-  font-weight: 650;
-}
-
-.wallpaper:not([data-led-reminder]) .reminder-excerpt {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.reminder-source {
-  color: #bbceca;
-  font-size: clamp(10px, 0.94cqw, 13px);
-}
-
-.reminder-chevron {
-  color: var(--accent);
-  font-size: 1.35rem;
-  line-height: 1;
-}
-
-.reminder-dialog {
-  box-sizing: border-box;
-  inline-size: min(39rem, calc(100% - 2rem));
-  max-block-size: calc(100% - 2rem);
-  overflow: auto;
-  padding: clamp(1rem, 3vw, 2rem);
-  border: 1px solid #a8bfb74d;
-  border-radius: 12px;
-  background: #111c20;
-  color: #f4f6ef;
-  font: 400 1rem/1.55 "Miqat Sans", Arial, sans-serif;
-}
-
-.reminder-dialog::backdrop {
-  background: #050909c9;
-}
-
-.reminder-dialog-header,
-.reminder-dialog-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.reminder-dialog-header h2 {
-  margin: 0;
-  font-family: inherit;
-  font-size: 1.25rem;
-  font-weight: 650;
-}
-
-.reminder-dialog button {
-  padding: 0.42em 0.72em;
-  border: 1px solid #a8bfb74d;
-  border-radius: 5px;
-  background: #1c2b30;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.reminder-dialog a {
-  color: #bee8d4;
-}
-
-.reminder-arabic {
-  margin: 1.1rem 0 0;
-  font-size: clamp(1.4rem, 3vw, 1.85rem);
-  line-height: 1.8;
-}
-
-.reminder-dialog p {
-  margin: 0.7rem 0;
-}
-
-.reminder-transliteration,
-.reminder-notes,
-.reminder-grader {
-  color: #bbceca;
-  font-size: 0.9em;
-}
-
-.reminder-dialog-footer {
-  margin-block-start: 1rem;
+/* Very small previews (studio thumbnails, short landscape frames). */
+@container (max-height: 300px) {
+  .wall-reminder,
+  .wall-details,
+  .frame-band { display: none; }
 }

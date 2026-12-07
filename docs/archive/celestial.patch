@@ -1,0 +1,496 @@
+diff --git b/scene.js a/scene.js
+index a1135f6..b0cc8d9 100644
+--- b/scene.js
++++ a/scene.js
+@@ -770,7 +770,7 @@
+           }
+         }
+         drawPatternOverlay(ctx, width, height, o, state.night > 0.5 ? "#c9a45c" : "#f3dfb4", true);
+-        const sunPos = drawSunGlow(ctx, width, height, state, g.horizon, { o });
++        const sunPos = drawSunGlow(ctx, width, height, state, g.horizon, { disc: o.aesthetic !== "celestial", o });
+         drawMoon(ctx, width, height, o, state, g.horizon, sunPos);
+         // Horizon haze.
+         const haze = ctx.createLinearGradient(0, g.horizon - height * 0.18, 0, g.horizon);
+diff --git b/snapshot.js a/snapshot.js
+index 91bcc9c..0f2734d 100644
+--- b/snapshot.js
++++ a/snapshot.js
+@@ -139,7 +139,7 @@
+   /** Inline SVG ornaments (arch panels, sun path) with computed paint, drawn as plain SVG images. */
+   async function paintSvgFallback(ctx, host, scale) {
+     const origin = host.getBoundingClientRect();
+-    for (const svg of host.querySelectorAll(".orn-layer svg")) {
++    for (const svg of host.querySelectorAll(".orn-layer svg, .wall-sunpath svg")) {
+       const rect = svg.getBoundingClientRect();
+       if (!rect.width || !rect.height) continue;
+       const clone = svg.cloneNode(true);
+diff --git b/src/config/appearance.ts a/src/config/appearance.ts
+index 81d70c7..a75b26d 100644
+--- b/src/config/appearance.ts
++++ a/src/config/appearance.ts
+@@ -73,9 +73,7 @@ export interface SceneConfig {
+   patternOpacity: number;
+ }
+ 
+-export const AESTHETIC_NAMES = ["ottoman", "minimal", "manuscript", "led"] as const;
+-/** Retired looks and the look their saved configs now open in (see docs/archive). */
+-export const RETIRED_AESTHETICS: Record<string, Aesthetic> = { celestial: "ottoman" };
++export const AESTHETIC_NAMES = ["ottoman", "minimal", "celestial", "manuscript", "led"] as const;
+ export type Aesthetic = typeof AESTHETIC_NAMES[number];
+ export type FontName = "mono" | "sans" | "serif";
+ 
+@@ -108,6 +106,15 @@ export const AESTHETICS: Record<Aesthetic, { label: string; description: string;
+       layout: { template: "minimal" }, textColor: "#f2efe8", accentColor: "#c9d8e2", font: "sans",
+     },
+   },
++  celestial: {
++    label: "Celestial",
++    description: "A sky driven by the real sun altitude, with stars, the moon's phase and a sun-path arc.",
++    defaults: {
++      appearance: { mode: "vector", preset: "iznik", ornaments: false },
++      scene: { background: "sky", color: "#0b1622", image: null, motion: "full", pattern: "none", patternOpacity: 0.08 },
++      layout: { template: "centered" }, textColor: "#eef2f4", accentColor: "#e0c088", font: "serif",
++    },
++  },
+   manuscript: {
+     label: "Manuscript",
+     description: "Parchment with an illuminated gold frame, girih linework and crimson rubrics.",
+@@ -156,12 +163,6 @@ export interface AppearanceConfig {
+   scene: SceneConfig;
+ }
+ 
+-/** A known look name; retired looks map to their successor and anything else to "ottoman". */
+-export function normalizeAestheticName(value: unknown): Aesthetic {
+-  return AESTHETIC_NAMES.find(name => name === value) ??
+-    (typeof value === "string" && Object.hasOwn(RETIRED_AESTHETICS, value) ? RETIRED_AESTHETICS[value] : "ottoman");
+-}
+-
+ function record(value: unknown): Record<string, unknown> {
+   return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+ }
+@@ -233,7 +234,7 @@ function normalizeScene(value: unknown, legacy: unknown, aesthetic: Aesthetic):
+ export function normalizeAppearance(value: unknown): AppearanceConfig {
+   const config = record(value);
+   const appearance = record(config.appearance);
+-  const aesthetic = normalizeAestheticName(appearance.aesthetic);
++  const aesthetic = AESTHETIC_NAMES.find(name => name === appearance.aesthetic) ?? "ottoman";
+   const performance = record(config.performance);
+   const layout = record(config.layout);
+   const preset = appearance.preset === "custom" ? "custom" :
+@@ -284,11 +285,11 @@ function merge(target: Record<string, unknown>, source: Record<string, unknown>)
+ /** Return a copy of a config with a look's defaults deep-merged in (arrays replaced). Choosing a
+  * look's LED preset clears global LED colour overrides, like choosing a preset in the studio. */
+ export function applyAesthetic<T extends object>(config: T, name: Aesthetic): T & { appearance: { aesthetic: Aesthetic } } {
+-  const look = AESTHETICS[normalizeAestheticName(name)];
++  const look = AESTHETICS[name] ?? AESTHETICS.ottoman;
+   const copy = merge({}, record(structuredClone(config)));
+   merge(copy, look.defaults as unknown as Record<string, unknown>);
+   const appearance = record(copy.appearance);
+-  appearance.aesthetic = normalizeAestheticName(name);
++  appearance.aesthetic = Object.hasOwn(AESTHETICS, name) ? name : "ottoman";
+   appearance.led = {};
+   copy.appearance = appearance;
+   delete copy.background;
+diff --git b/src/engine.ts a/src/engine.ts
+index 79afb8d..183baee 100644
+--- b/src/engine.ts
++++ a/src/engine.ts
+@@ -5,8 +5,7 @@ export { calculateSchedule, getPrayerContext, getQiblaBearing, PRAYERS } from ".
+ export { getDayCycle } from "./prayer-times/cycle";
+ export { CITIES } from "./ui/cities";
+ export {
+-  AESTHETICS, AESTHETIC_NAMES, applyAesthetic, LAYOUTS, LED_FIELDS, LED_PRESETS, LED_WIDGETS, normalizeAestheticName,
+-  normalizeAppearance,
++  AESTHETICS, AESTHETIC_NAMES, applyAesthetic, LAYOUTS, LED_FIELDS, LED_PRESETS, LED_WIDGETS, normalizeAppearance,
+   safeImageSource, SCENE_BACKGROUNDS, SCENE_MOTIONS, SCENE_PATTERNS,
+ } from "./config/appearance";
+ export { mountLedRenderer } from "./renderer";
+diff --git b/tests/appearance.test.mjs a/tests/appearance.test.mjs
+index b6171d2..b2e3224 100644
+--- b/tests/appearance.test.mjs
++++ a/tests/appearance.test.mjs
+@@ -126,7 +126,7 @@ test("Missing ornaments and scene fields default from the chosen aesthetic", ()
+ });
+ 
+ test("Every aesthetic has complete, valid defaults that survive normalization", () => {
+-  assert.deepEqual(Object.keys(engine.AESTHETICS), ["ottoman", "minimal", "manuscript", "led"]);
++  assert.deepEqual(Object.keys(engine.AESTHETICS), ["ottoman", "minimal", "celestial", "manuscript", "led"]);
+   assert.deepEqual([...engine.AESTHETIC_NAMES], Object.keys(engine.AESTHETICS));
+   for (const [name, look] of Object.entries(engine.AESTHETICS)) {
+     assert.ok(look.label && look.description.length > 20, name);
+@@ -146,27 +146,16 @@ test("Every aesthetic has complete, valid defaults that survive normalization",
+     assert.equal(normalized.layout.template, defaults.layout.template);
+     if (defaults.appearance.ledWidgets) assert.deepEqual(normalized.appearance.ledWidgets, defaults.appearance.ledWidgets);
+   }
+-  const { ottoman, minimal, manuscript, led } = engine.AESTHETICS;
++  const { ottoman, minimal, celestial, manuscript, led } = engine.AESTHETICS;
+   assert.deepEqual([ottoman.defaults.textColor, ottoman.defaults.accentColor], ["#fff5e4", "#bfe3ff"]);
+   assert.equal(ottoman.defaults.scene.background, "sky");
+   assert.equal(minimal.defaults.scene.background, "solid");
++  assert.equal(celestial.defaults.scene.motion, "full");
+   assert.deepEqual([manuscript.defaults.textColor, manuscript.defaults.accentColor, manuscript.defaults.scene.background],
+     ["#3a2618", "#8a2b2b", "pattern"]);
+   assert.deepEqual([led.defaults.appearance.mode, led.defaults.appearance.ornaments, led.defaults.scene.color], ["dot", false, "#000000"]);
+ });
+ 
+-test("The archived celestial look opens as ottoman", () => {
+-  assert.equal(engine.normalizeAestheticName("celestial"), "ottoman");
+-  assert.equal(engine.normalizeAestheticName("unknown"), "ottoman");
+-  assert.equal(engine.normalizeAestheticName("led"), "led");
+-  const saved = engine.normalizeAppearance({ appearance: { aesthetic: "celestial" } });
+-  assert.equal(saved.appearance.aesthetic, "ottoman");
+-  assert.deepEqual(saved.scene, engine.AESTHETICS.ottoman.defaults.scene);
+-  const applied = engine.applyAesthetic({ latitude: 1 }, "celestial");
+-  assert.equal(applied.appearance.aesthetic, "ottoman");
+-  assert.equal(applied.scene.background, engine.AESTHETICS.ottoman.defaults.scene.background);
+-});
+-
+ test("Applying an aesthetic deep-merges defaults without mutating the input", () => {
+   const input = {
+     latitude: 41, background: "black", scale: 110,
+diff --git b/wallpaper.css a/wallpaper.css
+index 0ef30b5..c30c7b4 100644
+--- b/wallpaper.css
++++ a/wallpaper.css
+@@ -1,5 +1,5 @@
+ /* Miqat wallpaper — Ottoman-inspired aesthetics over a SalahScene background.
+- * Aesthetics: [data-aesthetic] ottoman · minimal · manuscript · led
++ * Aesthetics: [data-aesthetic] ottoman · minimal · celestial · manuscript · led
+  * Layouts: [data-layout] split · centered · sidebar · minimal
+  * Sizes are expressed in --u, a container-relative unit, so 16:9, 21:9 and 9:19.5 all compose. */
+ 
+@@ -388,6 +388,35 @@
+ .prayer-list[lang="ar"] .row-name { font-family: var(--wall-arabic); }
+ .prayer-list[lang="ar"] .prayer-row.kind-forbidden { letter-spacing: 0; text-transform: none; font-size: 0.8em; }
+ 
++/* ---------- Sun path (celestial) ---------- */
++.wall-sunpath {
++  position: absolute;
++  display: none;
++  pointer-events: none;
++  font: 600 calc(var(--u) * 0.68 * var(--scale)) / 1 var(--ui);
++}
++.wallpaper[data-aesthetic="celestial"]:not([data-layout="minimal"]) .wall-sunpath { display: block; }
++.sunpath-svg { display: block; overflow: visible; }
++.sp-horizon { stroke: color-mix(in srgb, var(--gold) 55%, transparent); stroke-width: 1; }
++.sp-day { fill: none; stroke: color-mix(in srgb, var(--ink) 40%, transparent); stroke-width: 1.2; }
++.sp-night { fill: none; stroke: color-mix(in srgb, var(--ink) 24%, transparent); stroke-width: 1; stroke-dasharray: 2 6; }
++.sp-trail { fill: none; stroke: var(--gold-bright); stroke-width: 2; stroke-linecap: round; }
++.sp-forbidden { fill: none; stroke: var(--coral); stroke-width: 5; stroke-linecap: round; opacity: 0.55; }
++.sp-star { fill: var(--gold-bright); }
++.sp-tick.past .sp-star { fill: color-mix(in srgb, var(--ink) 55%, transparent); }
++.sp-tick.next .sp-star { fill: var(--accent); }
++.sp-marker circle { fill: none; stroke: var(--gold); stroke-width: 1.4; }
++.sp-label { fill: var(--ink); }
++.sp-name { font-family: var(--wall-font); font-weight: 400; font-size: 1.55em; letter-spacing: 0.01em; }
++.wallpaper:has(.prayer-list[lang="ar"]) .sp-name { font-family: var(--wall-arabic); }
++.sp-time { font-family: var(--mono); font-weight: 400; font-size: 1.05em; fill: var(--muted); }
++.sp-marker .sp-name { font-style: italic; font-size: 1.15em; fill: var(--muted); }
++.sp-tick.past .sp-label { opacity: 0.6; }
++.sp-tick.next .sp-name { fill: var(--accent); }
++.sp-sun-core { fill: #fff3d6; }
++.sp-sun.below .sp-sun-core { fill: none; stroke: var(--gold-bright); stroke-width: 1.5; }
++.sp-sun.below circle:first-child { opacity: 0.35; }
++
+ /* ---------- Footer meta ---------- */
+ .wall-meta {
+   position: absolute;
+@@ -628,6 +657,42 @@ body.wall-only { margin: 0; background: #000; }
+ .wallpaper[data-aesthetic="minimal"][data-layout="minimal"] .wall-reminder { display: none; }
+ .wallpaper[data-aesthetic="minimal"][data-layout="minimal"] .wall-stage { inset: 18% 8% 16%; }
+ 
++/* --- Celestial: sky, sun path --- */
++.wallpaper[data-aesthetic="celestial"] {
++  --panel: rgb(8 14 26 / 42%);
++  --panel-line: rgb(224 192 136 / 35%);
++}
++.wallpaper[data-aesthetic="celestial"] .wall-shade {
++  background: linear-gradient(0deg, rgb(4 8 16 / 72%), rgb(4 8 16 / 38%) 32%, transparent 52%), radial-gradient(ellipse 50% 45% at 50% 32%, rgb(5 10 20 / 28%), transparent 70%);
++}
++.wallpaper[data-aesthetic="celestial"] .wall-clock { font-weight: 400; }
++.wallpaper[data-aesthetic="celestial"][data-layout="centered"] .wall-stage {
++  inset: 13% 8% 44%;
++  grid-template-rows: minmax(0, 1fr);
++}
++.wallpaper[data-aesthetic="celestial"][data-layout="centered"] .wall-clock { font-size: calc(var(--u) * 11 * var(--scale)); }
++.wallpaper[data-aesthetic="celestial"][data-layout="centered"] .wall-panel {
++  /* The sun path carries the schedule visually; keep the list for assistive tech. */
++  position: absolute;
++  width: 1px;
++  height: 1px;
++  overflow: hidden;
++  clip-path: inset(50%);
++  padding: 0;
++}
++.wallpaper[data-aesthetic="celestial"][data-layout="centered"] .wall-sunpath { inset: auto 8% 12% 8%; height: 34%; }
++.wallpaper[data-aesthetic="celestial"]:is([data-layout="split"], [data-layout="sidebar"]) .wall-stage { align-items: start; }
++.wallpaper[data-aesthetic="celestial"]:is([data-layout="split"], [data-layout="sidebar"]) .wall-left { padding-block-start: calc(var(--u) * 2); }
++.wallpaper[data-aesthetic="celestial"]:is([data-layout="split"], [data-layout="sidebar"]) .wall-reminder { display: none; }
++.wallpaper[data-aesthetic="celestial"]:is([data-layout="split"], [data-layout="sidebar"]) .wall-sunpath {
++  left: 6%;
++  bottom: 13%;
++  width: calc(100% - 12% - var(--u) * 40);
++  height: 34%;
++}
++.wallpaper[data-aesthetic="celestial"] .wall-panel { border: 1px solid var(--panel-line); border-radius: calc(var(--u) * 1); background: var(--panel); padding: calc(var(--u) * 2); align-self: center; }
++.wallpaper[data-aesthetic="celestial"] .row-alt { display: none; }
++
+ /* --- Manuscript: parchment, illumination, crimson rubrics --- */
+ .wallpaper[data-aesthetic="manuscript"] {
+   --ink: #3a2618;
+@@ -692,6 +757,7 @@ body.wall-only { margin: 0; background: #000; }
+ .wallpaper[data-aesthetic="manuscript"] .wall-details summary { background: rgb(255 250 236 / 50%); }
+ .wallpaper[data-aesthetic="manuscript"] .wall-details dl { background: #f6eedb; color: var(--ink); }
+ .wallpaper[data-aesthetic="manuscript"] .wall-meta svg { color: var(--accent); }
++.wallpaper[data-aesthetic="manuscript"] .sp-label { stroke: rgb(246 238 219 / 70%); }
+ 
+ /* --- LED: dark board, dot-matrix renderer --- */
+ .wallpaper[data-aesthetic="led"] {
+@@ -766,6 +832,13 @@ body.wall-only { margin: 0; background: #000; }
+   .wall-stage {
+     inset-inline: max(8%, calc((100cqw - 190cqh) / 2));
+   }
++  .wallpaper[data-aesthetic="celestial"]:is([data-layout="split"], [data-layout="sidebar"]) .wall-sunpath {
++    left: max(6%, calc((100cqw - 190cqh) / 2));
++    width: calc(100cqw - 2 * max(6%, calc((100cqw - 190cqh) / 2)) - var(--u) * 40);
++  }
++  .wallpaper[data-aesthetic="celestial"][data-layout="centered"] .wall-sunpath {
++    inset-inline: max(8%, calc((100cqw - 170cqh) / 2));
++  }
+ }
+ 
+ /* Portrait (phones, 9:19.5 and similar): stack clock above the timeline. */
+@@ -802,6 +875,10 @@ body.wall-only { margin: 0; background: #000; }
+   .wall-meta .wall-date { display: none; }
+   .frame-rule { inset: calc(var(--u) * 2.2) calc(var(--u) * 1.6); }
+   .frame-corner { width: calc(var(--u) * 6); height: calc(var(--u) * 6); }
++  .wallpaper[data-aesthetic="celestial"][data-layout="centered"] .wall-stage { inset: 15% 7% 52%; }
++  .wallpaper[data-aesthetic="celestial"][data-layout="centered"] .wall-sunpath { inset: auto 5% 13% 5%; height: 36%; font-size: calc(var(--u) * 0.9 * var(--scale)); }
++  .wallpaper[data-aesthetic="celestial"]:is([data-layout="split"], [data-layout="sidebar"]) .wall-sunpath { display: none; }
++  .wallpaper[data-aesthetic="celestial"] .wall-panel { padding: calc(var(--u) * 1.6); }
+   .wallpaper[data-aesthetic="led"] .wall-panel { border-inline-start: 0; border-top: 1px solid var(--rule); padding: calc(var(--u) * 2) 0 0; }
+ }
+ 
+diff --git b/wallpaper.html a/wallpaper.html
+index f8bff12..4445ee1 100644
+--- b/wallpaper.html
++++ a/wallpaper.html
+@@ -38,7 +38,7 @@
+       }
+ 
+       /* Preview/debug query parameters (ignored when absent), e.g.
+-       * ?aesthetic=ottoman&t=2026-12-07T05:30&speed=60&bg=sky&layout=centered&lang=ar&format=12
++       * ?aesthetic=celestial&t=2026-12-07T05:30&speed=60&bg=sky&layout=centered&lang=ar&format=12
+        * aesthetic · bg · layout · mode (dot|vector) · preset · lang (en|ar) · left · right · format (12|24)
+        * motion (full|subtle|off) · pattern · ornaments (0|1) · font · numerals · reminders (0|1) · lowpower (0|1)
+        * t (local time in the configured zone, or ISO with offset) · speed (clock multiplier with t) */
+diff --git b/wallpaper.js a/wallpaper.js
+index 22328dd..5bb6d6f 100644
+--- b/wallpaper.js
++++ a/wallpaper.js
+@@ -51,6 +51,12 @@
+   const PRIORITY = ["eid-al-fitr", "eid-al-adha", "arafah", "ashura", "odd-night",
+     "last-ten-nights", "ramadan", "white-days", "sunnah-fasting", "friday"];
+ 
++  function svgEl(name, attrs = {}) {
++    const el = document.createElementNS("http://www.w3.org/2000/svg", name);
++    for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
++    return el;
++  }
++
+   /** Fallback day cycle for engines without getDayCycle (older bundles). */
+   function fallbackCycle(schedule, now) {
+     const events = schedule.timeline.filter((e) => e.name !== "Midnight");
+@@ -86,6 +92,7 @@
+            <div class="prayer-list" data-led-widget="timeline" role="list" aria-label="Prayer timeline"></div>
+          </div>
+        </div>
++       <div class="wall-sunpath" aria-hidden="true"></div>
+        <div class="wall-meta">
+          <span data-led-widget="metadata"><i data-icon="pin"></i><bdi class="wall-location" data-led="text"></bdi><i class="date-sep" data-led="divider" aria-hidden="true"></i><span class="wall-date" data-led="text" data-led-widget="calendar"></span></span>
+          <details class="wall-details" data-led-widget="metadata"><summary><span data-led="text"></span></summary><dl></dl></details>
+@@ -112,7 +119,7 @@
+       },
+     }) ?? null;
+     let timer, inView = true, clockFn = null;
+-    let config, schedule, cycle = null, listKey = "", detailsKey = "", scheduleDay = null;
++    let config, schedule, cycle = null, listKey = "", detailsKey = "", scheduleDay = null, sunKey = "", sunGeometry = null;
+     let timeFmt, clockFmt, countdownNumber, dayFmt, rowDayFmt;
+     let status = "", arch = null, sunData = null;
+     const rows = node(".prayer-list"),
+@@ -120,6 +127,7 @@
+       calendar = node(".wall-calendar"),
+       details = node(".wall-details"),
+       panel = node(".wall-panel"),
++      sunpath = node(".wall-sunpath"),
+       languageNodes = [node(".wall-context"), node(".wall-primary"), node(".wall-secondary"), calendar, details, node(".panel-title")];
+ 
+     const now = () => {
+@@ -137,6 +145,7 @@
+       schedule = MiqatEngine.calculateSchedule(config, time);
+       sunData = window.SalahScene?.sunFromSchedule(schedule, config.latitude) ?? null;
+       listKey = "";
++      sunKey = "";
+     }
+     function countdown(time, at) {
+       const seconds = Math.max(0, Math.ceil((time - at) / 1000));
+@@ -331,6 +340,129 @@
+       rows.replaceChildren(fragment);
+     }
+ 
++    /* ----- Sun path widget (celestial) ----- */
++    function sunTimes() {
++      if (!schedule || !cycle) return null;
++      const days = schedule.days;
++      const index = days.findIndex((d) => d.times.Sunrise !== null && d.times.Sunrise >= cycle.start && d.times.Sunrise <= cycle.end);
++      if (index < 1 || index >= days.length - 1) return null;
++      const day = days[index];
++      const sunset = day.sunset ?? day.times.Maghrib;
++      const s0 = days[index - 1].sunset ?? days[index - 1].times.Maghrib;
++      const s2 = days[index + 1].times.Sunrise;
++      if ([day.times.Sunrise, sunset, s0, s2].some((v) => v === null || v === undefined)) return null;
++      return { s0, s1: day.times.Sunrise, ss: sunset, s2 };
++    }
++    function sunPoint(t, g) {
++      const { s0, s1, ss, s2 } = g.times;
++      let angle, ry;
++      if (t >= s1 && t <= ss) {
++        angle = Math.PI - ((t - s1) / (ss - s1)) * Math.PI;
++        ry = g.ryUp;
++      } else {
++        const night = t > ss ? (t - ss) / (s2 - ss) : (t - s0) / (s1 - s0);
++        angle = -Math.max(0, Math.min(1, night)) * Math.PI;
++        ry = g.ryDown;
++      }
++      return [g.cx + g.rx * Math.cos(angle), g.hy - ry * Math.sin(angle), angle];
++    }
++    function drawSunpath(time) {
++      if (root.dataset.aesthetic !== "celestial" || config.layout.template === "minimal") {
++        if (sunpath.firstChild) sunpath.replaceChildren();
++        sunKey = "";
++        return;
++      }
++      const w = Math.round(sunpath.clientWidth), h = Math.round(sunpath.clientHeight);
++      const times = sunTimes();
++      if (!times || w < 40 || h < 40) {
++        sunpath.replaceChildren();
++        return;
++      }
++      const language = rows.lang;
++      const key = [w, h, language, config.format, config.numerals, cycle.start, times.s1].join("|");
++      if (key !== sunKey) {
++        sunKey = key;
++        const compact = w < 520;
++        const g = sunGeometry = {
++          times, cx: w / 2, hy: h * (compact ? 0.66 : 0.7), rx: w * (compact ? 0.4 : 0.43),
++          ryUp: h * (compact ? 0.5 : 0.56), ryDown: h * 0.2, compact,
++        };
++        const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, width: w, height: h, class: "sunpath-svg" });
++        const defs = svgEl("defs");
++        const gradient = svgEl("radialGradient", { id: "sunpath-glow" });
++        gradient.append(svgEl("stop", { offset: "0", "stop-color": "#fff4d8", "stop-opacity": "0.95" }),
++          svgEl("stop", { offset: "0.35", "stop-color": "#e0c088", "stop-opacity": "0.45" }),
++          svgEl("stop", { offset: "1", "stop-color": "#e0c088", "stop-opacity": "0" }));
++        defs.append(gradient);
++        svg.append(defs);
++        const path = (from, to, steps = 96) => {
++          let d = "";
++          for (let i = 0; i <= steps; i++) {
++            const [x, y] = sunPoint(from + ((to - from) * i) / steps, g);
++            d += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
++          }
++          return d;
++        };
++        svg.append(svgEl("path", { d: `M${(g.cx - g.rx - w * 0.05).toFixed(1)} ${g.hy}H${(g.cx + g.rx + w * 0.05).toFixed(1)}`, class: "sp-horizon" }));
++        svg.append(svgEl("path", { d: path(times.s1, times.ss), class: "sp-day" }));
++        svg.append(svgEl("path", { d: path(times.ss, times.s2) , class: "sp-night" }));
++        svg.append(svgEl("path", { d: path(times.s0 + 1, times.s1), class: "sp-night" }));
++        const trail = svgEl("path", { class: "sp-trail" });
++        svg.append(trail);
++        for (const entry of cycle.entries) {
++          if (entry.kind !== "forbidden" || !entry.end) continue;
++          svg.append(svgEl("path", { d: path(entry.time, entry.end, 12), class: "sp-forbidden" }));
++        }
++        const friday = new Date(cycle.civilDay).getUTCDay() === 5;
++        for (const entry of cycle.entries) {
++          if (!["prayer", "sunrise", "midnight"].includes(entry.kind)) continue;
++          const [x, y, angle] = sunPoint(entry.time, g);
++          const above = angle > 0.0001 || entry.kind === "sunrise" || entry.name === "Maghrib";
++          const marker = entry.kind !== "prayer";
++          const group = svgEl("g", { class: "sp-tick" + (marker ? " sp-marker" : "") + " " + entry.state });
++          if (marker) group.append(svgEl("circle", { cx: x, cy: y, r: 2.5 }));
++          else group.append(svgEl("path", { d: window.MiqatOrnaments?.starPath(x, y, 6.5, 3.6) ?? `M${x} ${y}h0`, class: "sp-star" }));
++          // Labels sit outside the curve, pushed away from the horizon line.
++          const out = above ? -1 : 1;
++          const nx = (x - g.cx) / g.rx;
++          let lx = x + nx * (compact ? 10 : 18), ly = y + out * (compact ? 16 : 22);
++          if (entry.kind === "sunrise") { lx = x - (compact ? 6 : 14); ly = g.hy - (compact ? 10 : 14); }
++          if (entry.name === "Maghrib") { lx = x + (compact ? 6 : 14); ly = g.hy - (compact ? 10 : 14); }
++          const anchor = entry.kind === "sunrise" ? "end" : entry.name === "Maghrib" ? "start" : Math.abs(nx) < 0.25 ? "middle" : nx < 0 ? "end" : "start";
++          const label = svgEl("text", { x: lx, y: ly, "text-anchor": anchor, class: "sp-label" });
++          const nameText = entry.kind === "sunrise" ? (language === "ar" ? arabicNames.Sunrise : "Sunrise")
++            : entry.kind === "midnight" ? (language === "ar" ? arabicNames.Midnight : "Midnight")
++            : prayerName(entry.name, entry.name === "Dhuhr" && friday);
++          const t1 = svgEl("tspan", { class: "sp-name" });
++          t1.textContent = nameText;
++          const t2 = svgEl("tspan", { x: lx, dy: "1.25em", class: "sp-time" });
++          t2.textContent = timeFmt.format(entry.time);
++          label.append(t1, t2);
++          if (above) label.setAttribute("dy", "-1.1em");
++          group.append(label);
++          svg.append(group);
++        }
++        const sun = svgEl("g", { class: "sp-sun" });
++        sun.append(svgEl("circle", { r: compact ? 16 : 26, fill: "url(#sunpath-glow)" }), svgEl("circle", { r: compact ? 4 : 5.5, class: "sp-sun-core" }));
++        svg.append(sun);
++        sunpath.replaceChildren(svg);
++      }
++      const g = sunGeometry;
++      const [x, y, angle] = sunPoint(time, g);
++      const sun = sunpath.querySelector(".sp-sun");
++      sun?.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
++      sun?.classList.toggle("below", angle < 0);
++      const trail = sunpath.querySelector(".sp-trail");
++      if (trail && time > g.times.s1 && time < g.times.ss) {
++        let d = "";
++        for (let i = 0; i <= 48; i++) {
++          const [px, py] = sunPoint(g.times.s1 + ((time - g.times.s1) * i) / 48, g);
++          d += (i ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1);
++        }
++        trail.setAttribute("d", d);
++      } else trail?.setAttribute("d", "");
++    }
++
+     function drawClock(time) {
+       const parts = clockFmt.formatToParts(time);
+       const period = parts.find((part) => part.type === "dayPeriod")?.value ?? "";
+@@ -360,6 +492,7 @@
+         rows.replaceChildren();
+         listKey = "";
+       } else drawTimeline(time);
++      if (usable) drawSunpath(time);
+       if (scene) {
+         scene.update({ now: time, sun: sunData, hijriDay: context.hijri?.day ?? null });
+         const state = scene.sky();
+@@ -427,6 +560,7 @@
+       if (engineChanged) scheduleDay = null;
+       detailsKey = "";
+       listKey = "";
++      sunKey = "";
+       root.style.setProperty("--ink", config.textColor);
+       root.style.setProperty("--accent", config.accentColor);
+       root.style.setProperty("--scale", config.scale / 100);
+@@ -483,7 +617,12 @@
+       inView = entry.isIntersecting;
+       syncPlayback();
+     }) : null;
+-    const resize = typeof ResizeObserver === "function" ? new ResizeObserver(() => measureAvoid()) : null;
++    const resize = typeof ResizeObserver === "function" ? new ResizeObserver(() => {
++      sunKey = "";
++      if (schedule && cycle) drawSunpath(now());
++      measureAvoid();
++    }) : null;
++    resize?.observe(sunpath);
+     resize?.observe(root);
+     resize?.observe(panel);
+     update(initial);

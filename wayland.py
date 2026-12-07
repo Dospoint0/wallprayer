@@ -1,4 +1,8 @@
-"""Run the extracted Miqat wallpaper on a Wayland layer-shell desktop."""
+"""Run the extracted Miqat wallpaper on a Wayland layer-shell desktop.
+
+Usage: python3 wayland.py [query]   e.g. python3 wayland.py "aesthetic=celestial"
+The optional query string is passed to the wallpaper page (see the preview parameters in index.html).
+"""
 import signal
 import sys
 from pathlib import Path
@@ -24,6 +28,8 @@ def launch():
     root = Path(__file__).resolve().parent
     # Source tree and exported package have different HTML entry-point names.
     entry = root / "wallpaper.html" if (root / "wallpaper.html").exists() else root / "index.html"
+    query = sys.argv[1].lstrip("?") if len(sys.argv) > 1 else ""
+    uri = entry.as_uri() + ("?" + query if query else "")
     display = Gdk.Display.get_default()
     windows = {}
 
@@ -40,9 +46,14 @@ def launch():
             GtkLayerShell.set_anchor(window, edge, True)
         window.connect("realize", lambda surface: surface.input_shape_combine_region(cairo.Region()))
         browser = WebKit2.WebView()
+        # Paint black before the page loads instead of flashing white.
+        browser.set_background_color(Gdk.RGBA(0, 0, 0, 1))
+        settings = browser.get_settings()
+        settings.set_enable_developer_extras(False)
+        settings.set_hardware_acceleration_policy(WebKit2.HardwareAccelerationPolicy.ON_DEMAND)
         window.add(browser)
         window.show_all()
-        browser.load_uri(entry.as_uri())
+        browser.load_uri(uri)
         windows[monitor] = window
 
     def remove_monitor(_, monitor):
