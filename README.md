@@ -6,7 +6,7 @@ voluntary prayer are calculated on-device; nothing is sent to a server. The wall
 Wallpaper Engine, Lively Wallpaper, a Wayland launcher (Hyprland/Sway) or any browser; the studio
 is an installable, offline-capable web app.
 
-[Open Miqat on GitHub Pages](https://dospoint0.github.io/wallprayer/).
+[Open Miqat](https://naiflohani.com/wallprayer/).
 
 ## Features
 
