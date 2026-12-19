@@ -139,8 +139,8 @@ test("ICS output is RFC 5545 shaped: CRLF, folded at 75 octets, UTC times, alarm
   assert.ok(!/[^\r]\n|\r[^\n]/.test(ics), "only CRLF line breaks");
   for (const line of ics.split("\r\n")) assert.ok(Buffer.byteLength(line) <= 75, line);
   const lines = unfold(ics);
-  assert.deepEqual(lines.slice(0, 3), ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Miqat//Prayer Times//EN"]);
-  assert.ok(lines.includes("X-WR-CALNAME:Miqat · Riyadh\\, Saudi Arabia"));
+  assert.deepEqual(lines.slice(0, 3), ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Prayer Wallpaper//Prayer Times//EN"]);
+  assert.ok(lines.includes("X-WR-CALNAME:Prayer times · Riyadh\\, Saudi Arabia"));
   assert.ok(lines.includes("LOCATION:Riyadh\\, Saudi Arabia"));
   assert.equal(lines.filter(line => line === "BEGIN:VEVENT").length, 31 * 5);
   assert.equal(lines.filter(line => line === "END:VEVENT").length, 31 * 5);

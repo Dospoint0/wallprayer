@@ -1,4 +1,4 @@
-/* Miqat PNG export (studio only; not shipped in the wallpaper ZIP).
+/* Prayer wallpaper PNG export (studio only; not shipped in the wallpaper ZIP).
  * MiqatSnapshot.capture({ config, now, mount }, { width, height, pixelRatio = 1, type = "image/png", quality })
  * Composition, bottom to top:
  *   1. SalahScene.renderStill — sky / pattern / parchment / photo (photos fetched with CORS; gradient on failure)

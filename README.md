@@ -1,4 +1,4 @@
-# Miqat
+# Prayer Wallpaper Studio
 
 A live prayer-times desktop wallpaper with an Ottoman-architecture-inspired look, plus a studio
 website to design, preview and download it. Prayer times, the Hijri date and the times to avoid
@@ -6,7 +6,7 @@ voluntary prayer are calculated on-device; nothing is sent to a server. The wall
 Wallpaper Engine, Lively Wallpaper, a Wayland launcher (Hyprland/Sway) or any browser; the studio
 is an installable, offline-capable web app.
 
-[Open Miqat](https://naiflohani.com/wallprayer/).
+[Open the studio](https://naiflohani.com/wallprayer/).
 
 ## Features
 
@@ -98,7 +98,7 @@ The studio reads the previous saved settings and portable `config.js` files, inc
 
 ## Asset slots
 
-Miqat ships no raster artwork of its own: the geometry, arches, skies and icons are drawn in code.
+The project ships no raster artwork of its own: the geometry, arches, skies and icons are drawn in code.
 [`assets/slots.js`](assets/slots.js) lets you plug in your own files — `heroImage`, `ogImage`,
 `favicon`, `icon192`, `icon512`, `iconMaskable`, `wallpaperBackground`, `courtyardImage` and
 matching credit slots. All are `null` by default and everything works without them.
@@ -146,7 +146,7 @@ The [prayer-times module](src/prayer-times/index.ts) wraps the vendored MIT-lice
 
 The progress indicator follows the calculated starts of consecutive prayers, with Fajr ending at sunrise and Isha's displayed window ending at the next Fajr. The separate Islamic midnight and last-third times are also available in Daily times. Published schedules may apply different twilight methods and safety margins. Imsak is a configurable early reminder. The calculated Hijri date can differ from local moon-sighting announcements.
 
-Run `npm run typecheck` and `npm test` to check the engine. The [comparison fixtures](tests/timetables.json) reference the published rows and use unadjusted engine output. Values below are **Miqat minus published prayer start**, in minutes. London uses the MWL angle-based preset for comparison with the separate London Unified convention. The mosque documents sunrise, Dhuhr, and Maghrib margins and uses Hizbul Ulama for twilight. Summer Isha differed by 44 minutes, so the MWL preset cannot reproduce this timetable. [East London Mosque methodology](https://www.eastlondonmosque.org.uk/prayer-times-and-calendar-explained)
+Run `npm run typecheck` and `npm test` to check the engine. The [comparison fixtures](tests/timetables.json) reference the published rows and use unadjusted engine output. Values below are **calculated minus published prayer start**, in minutes. London uses the MWL angle-based preset for comparison with the separate London Unified convention. The mosque documents sunrise, Dhuhr, and Maghrib margins and uses Hizbul Ulama for twilight. Summer Isha differed by 44 minutes, so the MWL preset cannot reproduce this timetable. [East London Mosque methodology](https://www.eastlondonmosque.org.uk/prayer-times-and-calendar-explained)
 
 | City and source | Local date | Fajr | Sunrise | Dhuhr | Asr | Maghrib | Isha |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |

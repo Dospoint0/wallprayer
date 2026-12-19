@@ -1,4 +1,4 @@
-// Miqat studio service worker. build.py replaces VERSION with a content hash and PRECACHE
+// Studio service worker. build.py replaces VERSION with a content hash and PRECACHE
 // with every built file, so each deploy gets a fresh cache and old ones are deleted.
 const VERSION = "dev";
 const PRECACHE = [];

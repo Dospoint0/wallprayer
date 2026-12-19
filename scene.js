@@ -1,4 +1,4 @@
-/* Miqat background scenes. Global `SalahScene`:
+/* Prayer wallpaper background scenes. Global `SalahScene`:
  *   mount(host, opts) → { update(opts), setTime(ms), render(), setVisible(bool), stop(), credit }
  *   renderStill(canvas, opts) → Promise<canvas>  (paints synchronously, resolves after photo loads)
  *   sky(now, sun) → { altitude, phase, night, side }

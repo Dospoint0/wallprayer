@@ -109,7 +109,7 @@
   });
   nativeBtn.addEventListener("click", async () => {
     try {
-      await navigator.share({ title: "My Miqat wallpaper", text: "A prayer-times wallpaper I designed in Miqat", url: currentUrl });
+      await navigator.share({ title: "My prayer wallpaper", text: "A prayer-times wallpaper I designed", url: currentUrl });
     } catch {}
   });
 

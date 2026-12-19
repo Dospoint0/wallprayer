@@ -1,4 +1,4 @@
-"""Run the extracted Miqat wallpaper on a Wayland layer-shell desktop.
+"""Run the extracted prayer wallpaper on a Wayland layer-shell desktop.
 
 Usage: python3 wayland.py [query]   e.g. python3 wayland.py "aesthetic=celestial"
 The optional query string is passed to the wallpaper page (see the preview parameters in index.html).
@@ -17,13 +17,13 @@ try:
     gi.require_version("WebKit2", "4.1")
     from gi.repository import Gdk, GLib, Gtk, GtkLayerShell, WebKit2
 except (ImportError, ValueError) as error:
-    sys.exit(f"Miqat needs PyGObject, Pycairo, GTK 3, gtk-layer-shell and WebKit2GTK 4.1.\n{error}")
+    sys.exit(f"The wallpaper needs PyGObject, Pycairo, GTK 3, gtk-layer-shell and WebKit2GTK 4.1.\n{error}")
 
 
 def launch():
     ready, _ = Gtk.init_check(None)
     if not ready or not GtkLayerShell.is_supported():
-        sys.exit("Start Miqat inside a Wayland session with layer-shell support, such as Hyprland or Sway.")
+        sys.exit("Start the wallpaper inside a Wayland session with layer-shell support, such as Hyprland or Sway.")
 
     root = Path(__file__).resolve().parent
     # Source tree and exported package have different HTML entry-point names.

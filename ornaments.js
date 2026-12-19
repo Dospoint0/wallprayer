@@ -1,4 +1,4 @@
-/* Miqat ornaments: every motif here is generated from geometry at runtime.
+/* Prayer wallpaper ornaments: every motif here is generated from geometry at runtime.
  * - Star patterns use Hankin's "polygons in contact" construction on semi-regular tilings
  *   (4.8.8 → khatam 8-point stars, 4.6.12 → girih 12-point rosettes) plus an Ottoman ogival lattice.
  * - Pointed (two-centred) arches, khatam tile bands and tezhip-style corner pieces for frames.

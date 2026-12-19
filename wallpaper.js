@@ -1,4 +1,4 @@
-/* Miqat wallpaper: semantic DOM overlay (clock, day-cycle timeline, context, reminders) over a
+/* Prayer wallpaper: semantic DOM overlay (clock, day-cycle timeline, context, reminders) over a
  * SalahScene background, with code-drawn ornaments (MiqatOrnaments) and the optional LED renderer.
  * API: SalahWallpaper.mount(root, config, onStatus, onPin) → { update, stop, setClock, render, snapshot }
  */

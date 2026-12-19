@@ -1,4 +1,4 @@
-// Miqat studio core: owns the editable config, binds the settings form, mounts the live
+// Studio core: owns the editable config, binds the settings form, mounts the live
 // preview and exposes a tiny event API (window.MiqatStudio) for the feature modules in
 // studio/*.js (scrubber, gallery, share, PNG export, PWA).
 (() => {

@@ -1,4 +1,4 @@
-"""Build the portable Miqat studio (PWA) and its wallpaper download payload with Python 3.
+"""Build the portable Prayer Wallpaper Studio (PWA) and its wallpaper download payload with Python 3.
 
 Usage: python3 build.py [--out DIR]   (default DIR: dist)
 

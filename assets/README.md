@@ -1,6 +1,6 @@
 # Asset slots
 
-Miqat ships **no raster artwork of its own**. The built-in artwork combines code-drawn geometry
+The project ships **no raster artwork of its own**. The built-in artwork combines code-drawn geometry
 and skies with a [Vecteezy mosque skyline](https://www.vecteezy.com/free-vector/mosque-silhouette)
 vector in the studio hero. The slots below let you swap in your own files without touching any code.
 

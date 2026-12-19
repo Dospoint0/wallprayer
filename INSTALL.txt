@@ -1,4 +1,4 @@
-MIQAT — LIVE PRAYER WALLPAPER
+LIVE PRAYER WALLPAPER
 
 Extract this archive before opening index.html. The HTML entry point, fonts,
 scripts, assets/ and config.js must stay together. For a desktop wallpaper,
@@ -11,7 +11,7 @@ Use Ctrl+C in that terminal to stop the wallpaper.
 
 Edit config.js with a text editor and reload the wallpaper to apply changes.
 The file is JavaScript containing one configuration object. Preserve its quotes,
-commas, and braces. The Miqat studio shows the settings that affect the
+commas, and braces. The studio shows the settings that affect the
 current look and background.
 Set the matching latitude, longitude and IANA time zone, choose a bundled
 city in the studio, or use locationMode "device" to use your device location

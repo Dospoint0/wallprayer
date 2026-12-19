@@ -1,4 +1,4 @@
-name: Deploy Miqat to GitHub Pages
+name: Deploy the prayer wallpaper studio to GitHub Pages
 on:
   push:
     branches: [main]

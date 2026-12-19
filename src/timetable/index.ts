@@ -171,10 +171,10 @@ export function timetableToICS(rows: TimetableRow[], config: unknown, options: I
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Miqat//Prayer Times//EN",
+    "PRODID:-//Prayer Wallpaper//Prayer Times//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:" + icsText(`Miqat · ${settings.location}`),
+    "X-WR-CALNAME:" + icsText(`Prayer times · ${settings.location}`),
     "X-WR-TIMEZONE:" + settings.timezone,
   ];
   for (const row of rows) {
@@ -190,7 +190,7 @@ export function timetableToICS(rows: TimetableRow[], config: unknown, options: I
         "DTSTART:" + utcStamp(time),
         "DTEND:" + utcStamp(time + duration * MINUTE),
         "SUMMARY:" + icsText(label),
-        "DESCRIPTION:" + icsText(`${label} — ${settings.location}. Calculated by Miqat (${settings.method}).`),
+        "DESCRIPTION:" + icsText(`${label} — ${settings.location}. Calculated on-device (${settings.method}).`),
         "LOCATION:" + icsText(settings.location),
         `GEO:${settings.latitude.toFixed(6)};${settings.longitude.toFixed(6)}`,
         "TRANSP:TRANSPARENT",

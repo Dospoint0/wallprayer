@@ -12,7 +12,7 @@
           const worker = registration.installing;
           worker?.addEventListener("statechange", () => {
             if (worker.state === "installed" && navigator.serviceWorker.controller)
-              studio?.toast("A new version of Miqat is ready.", { action: "Reload", onAction: () => location.reload() });
+              studio?.toast("A new version of the studio is ready.", { action: "Reload", onAction: () => location.reload() });
           });
         });
       }).catch(() => {});
@@ -30,7 +30,7 @@
     const { outcome } = await deferred.userChoice.catch(() => ({}));
     deferred = null;
     install.hidden = true;
-    if (outcome === "accepted") studio?.toast("Miqat installed — it works offline too.");
+    if (outcome === "accepted") studio?.toast("Studio installed — it works offline too.");
   });
   window.addEventListener("appinstalled", () => {
     if (install) install.hidden = true;

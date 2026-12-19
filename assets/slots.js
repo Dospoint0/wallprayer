@@ -1,4 +1,4 @@
-// Miqat asset slots — optional overrides for your own images.
+// Prayer wallpaper asset slots — optional overrides for your own images.
 //
 // Every slot is null by default, which keeps the built-in code-drawn artwork or the
 // documented public fallback. Set a slot to a path relative to the site / wallpaper root
