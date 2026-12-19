@@ -70,5 +70,5 @@ Photo: https://www.pexels.com/photo/majestic-view-of-ottoman-style-mosque-in-ist
 License: https://www.pexels.com/license/
 
 PrayTime is distributed under the MIT license in vendor/praytime.js.
-DM Sans, Instrument Serif, and the Noto-derived fonts include licenses in fonts/.
+Fraunces, Hanken Grotesk, and the Noto-derived fonts include licenses in fonts/.
 All geometric patterns, skies and ornaments are drawn in code.

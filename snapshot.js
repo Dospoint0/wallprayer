@@ -9,7 +9,7 @@
  * directly with canvas fillText at the laid-out positions, so export always resolves with an image.
  */
 (() => {
-  const FONT_FILES = ["instrument-serif.woff2", "dm-sans.woff2", "miqat-mono.woff2", "miqat-naskh.woff2", "miqat-kufi.woff2"];
+  const FONT_FILES = ["fraunces.woff2", "hanken-grotesk.woff2", "miqat-mono.woff2", "miqat-naskh.woff2", "miqat-kufi.woff2"];
   let cssPromise = null;
 
   const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));

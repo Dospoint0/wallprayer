@@ -130,7 +130,7 @@ The [renderer](src/renderer/index.ts) keeps the HTML controls and accessible tex
 
 Measured over 12 seconds per state on a Ryzen 9 7940HS in headless Brave 158 using software rendering, 1440×900 at 1× pixel density. This baseline predates the reminders card. The figures report DevTools main-thread task time divided by elapsed time. Total browser CPU, GPU utilization, and native wallpaper-host performance require separate measurements.
 
-DM Sans and Instrument Serif are bundled under their included OFL notices. The subset Miqat Mono, Miqat Naskh, and Miqat Kufi fonts derive from Noto Sans Mono, Noto Naskh Arabic UI, and Noto Kufi Arabic. Their OpenType shaping and mark positioning are retained. The bitmap numerals were drawn for Miqat. [Bundled Noto license](fonts/noto-OFL.txt) · [Noto documentation](https://notofonts.github.io/noto-docs/website/use/)
+Fraunces (instanced at Soft 100, Wonky on) and Hanken Grotesk are bundled under their included OFL notices. The subset Miqat Mono, Miqat Naskh, and Miqat Kufi fonts derive from Noto Sans Mono, Noto Naskh Arabic UI, and Noto Kufi Arabic. Their OpenType shaping and mark positioning are retained. The bitmap numerals were drawn for Miqat. [Bundled Noto license](fonts/noto-OFL.txt) · [Noto documentation](https://notofonts.github.io/noto-docs/website/use/)
 
 ## Contextual reminders
 
@@ -162,7 +162,7 @@ Asr in the table uses the Standard school. London’s Hanafi Asr differed by 0 m
 
 ## Credits
 
-- Fonts: DM Sans and Instrument Serif (SIL OFL); Miqat Mono, Miqat Naskh and Miqat Kufi are subsets of Noto Sans Mono, Noto Naskh Arabic UI and Noto Kufi Arabic (SIL OFL). Licences are in `fonts/`.
+- Fonts: Fraunces and Hanken Grotesk (SIL OFL); Miqat Mono, Miqat Naskh and Miqat Kufi are subsets of Noto Sans Mono, Noto Naskh Arabic UI and Noto Kufi Arabic (SIL OFL). Licences are in `fonts/`.
 - Prayer calculation: [PrayTime](vendor/praytime.js) (MIT).
 - QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT), vendored in `vendor-studio/`.
 - Courtyard photo: elif sa on [Pexels](https://www.pexels.com/photo/majestic-view-of-ottoman-style-mosque-in-istanbul-41144947/).
