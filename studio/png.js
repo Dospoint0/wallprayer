@@ -65,6 +65,7 @@
       studio.toast(`${label} image saved (${width} × ${height}).`);
     } catch (error) {
       console.error(error);
+      window.dispatchEvent(new CustomEvent("bug:activity", { detail: "PNG failed" }));
       preview.innerHTML = "<p>Rendering failed. Try a smaller size.</p>";
     } finally {
       go.disabled = false;

@@ -501,6 +501,7 @@
     try {
       await idb.put("background", { blob: file, name: file.name, type: file.type });
     } catch {
+      window.dispatchEvent(new CustomEvent("bug:activity", { detail: "Storage unavailable" }));
       toast("Saved for this session only — browser storage is unavailable.");
     }
     config.scene = { ...(config.scene ?? {}), background: "custom", image: `assets/background.${customBg.ext}` };
@@ -591,13 +592,16 @@
     if (!validEditor()) return;
     for (const el of $$('[data-action="download"]')) el.disabled = true;
     try {
+      window.dispatchEvent(new CustomEvent("bug:activity", { detail: "ZIP started" }));
       const extras = [];
       if (customBg && config.scene?.background === "custom")
         extras.push([`assets/background.${customBg.ext}`, new Uint8Array(await customBg.blob.arrayBuffer())]);
       await MiqatExport.wallpaper(structuredClone(config), extras);
+      window.dispatchEvent(new CustomEvent("bug:activity", { detail: "ZIP completed" }));
       toast("Wallpaper ZIP downloaded — open the setup guide for next steps.", { action: "Guide", onAction: () => openDialog("guide") });
     } catch (error) {
       console.error(error);
+      window.dispatchEvent(new CustomEvent("bug:activity", { detail: "ZIP failed" }));
       toast("Download failed. Reload the studio and try again.");
     } finally {
       for (const el of $$('[data-action="download"]')) el.disabled = false;

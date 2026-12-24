@@ -57,6 +57,7 @@
           <button type="button" class="ghost-btn" id="install" aria-label="Install app" hidden>
             <i data-icon="install"></i><span>Install app</span>
           </button>
+          <button type="button" id="report-bug" class="ghost-btn" aria-label="Report a bug" aria-haspopup="dialog" aria-keyshortcuts="Control+Shift+. Meta+Shift+." title="Report a bug (Ctrl / ⌘ + Shift + .)"><span>Report a </span>bug</button>
           <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch to dark theme" title="Switch theme">
             <i data-icon="moon" class="theme-moon"></i><i data-icon="sun" class="theme-sun"></i>
           </button>
@@ -503,6 +504,30 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden><span class="toast-text"></span><button type="button" class="toast-action" hidden></button></div>
 
+    <dialog id="bug-report" aria-labelledby="bug-title">
+      <form>
+        <div class="bug-heading">
+          <h2 id="bug-title">Report a bug</h2>
+          <button type="button" data-dismiss="" aria-label="Close bug report">×</button>
+        </div>
+        <label>Description
+          <textarea required autofocus maxlength="3000" rows="4" placeholder="What did you do? What happened, and what did you expect?"></textarea>
+        </label>
+        <label>Problem type (optional)
+          <select><option value="">Choose a type</option><option>Prayer times</option><option>Location</option><option>Design or preview</option><option>Sharing</option><option>Download</option><option>Performance</option><option>Other</option></select>
+        </label>
+        <label><input type="checkbox" checked /> Include recent logs (UTC)</label>
+        <pre tabindex="0" aria-label="Recent logs"></pre>
+        <p>Your description and any included logs go privately to the developer by email. Omit private details and links.</p>
+        <div class="bug-actions">
+          <button type="submit" data-send>Send report</button>
+          <button type="button" data-copy>Copy</button>
+          <button type="button" data-download>Download</button>
+        </div>
+        <output role="status"></output>
+      </form>
+    </dialog>
+    <script src="studio/bug-report.js"></script>
     <script src="assets/slots.js"></script>
     <script src="config.js"></script>
     <script src="icons.js"></script>

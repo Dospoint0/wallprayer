@@ -169,3 +169,15 @@ Asr in the table uses the Standard school. London’s Hanafi Asr differed by 0 m
 - Online landscapes: U.S. National Park Service photographs (public domain) via Wikimedia Commons; individual credits in `scene.js`.
 - Hero skyline: [Mosque Silhouette Vectors by Vecteezy](https://www.vecteezy.com/free-vector/mosque-silhouette).
 - Geometric patterns, arches, skies and the brand mark are generated in code.
+
+## Reporting bugs
+
+Choose **Report a bug** or press **Ctrl+Shift+.** (**⌘+Shift+.** on Mac).
+Describe how to reproduce the problem and optionally select a category. Review the logs before sending.
+The app keeps up to 40 events in this tab, including connection or load failures and selected actions.
+The preview adds the UTC time, browser version and viewport size. Reloading clears the history and draft.
+
+**Send report** emails the developer privately through the site's Cloudflare Worker and Resend.
+The description goes through as typed, so omit private details. Uncheck **Include recent logs**
+to leave diagnostics out of all three actions. **Copy** and **Download** work locally without sending.
+Email is available on the published site once the Worker is configured.
